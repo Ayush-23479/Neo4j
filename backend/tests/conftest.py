@@ -1,6 +1,18 @@
+import asyncio
+import sys
+from pathlib import Path
+
 import pytest
+import relate
 
 from app.config import get_settings
+from app.graph.client import GraphClient
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "generator"))
+
+import generate  # noqa: E402
+import loader  # noqa: E402
 
 
 @pytest.fixture
@@ -12,3 +24,32 @@ def app_env(tmp_path, monkeypatch):
     get_settings.cache_clear()
     yield tmp_path
     get_settings.cache_clear()
+
+
+@pytest.fixture(scope="session")
+def seed_dir(tmp_path_factory):
+    """The synthetic seed files, generated once for the whole test run."""
+    out = tmp_path_factory.mktemp("seed")
+    generate.generate(out_dir=out, write_docs=False)
+    return out
+
+
+@pytest.fixture(scope="module")
+def seeded_graph(seed_dir, tmp_path_factory):
+    """A fresh graph built from the synthetic seed, opened through GraphClient.
+
+    One store per test module: Relate locks the file, so only one connection
+    may hold it at a time.
+    """
+    old_seed_dir = loader.SEED_DIR
+    loader.SEED_DIR = seed_dir
+    store = tmp_path_factory.mktemp("graph") / "seeded.rl"
+    conn = relate.connect(str(store))
+    try:
+        loader.load_seed(conn)
+    finally:
+        conn.close()
+        loader.SEED_DIR = old_seed_dir
+    client = GraphClient(str(store))
+    yield client
+    asyncio.run(client.close())
