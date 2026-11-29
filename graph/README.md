@@ -39,6 +39,12 @@ The loader writes OWNS, DIRECTOR_OF, REGISTERED_AT, SHARES_PHONE, HAS_ACCOUNT an
 (payer to payee, one per payment). Lineage links (CORRELATES_WITH, SENT_THROUGH, SETTLED_AS ...)
 are created by the ingest and detect tasks, not by the loader.
 
+Task 10 rolls the payments up into one SENT_FUNDS_TO link per pair of parties, with the total
+amount, the number of payments and the date of the last one. `make rollup` refreshes them.
+
+Task 11 writes a SAME_AS_CANDIDATE link from a party to a watchlist entry, with the score and the
+verdict (`SAME_PERSON_LIKELY`, `NEEDS_REVIEW` or `DIFFERENT_PERSON`). It is never a hop.
+
 ## Rules
 
 - Unique constraints refuse duplicate keys (`relate.IntegrityError`).

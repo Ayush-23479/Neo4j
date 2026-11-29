@@ -1,6 +1,6 @@
 PY ?= backend/.venv/bin/python
 
-.PHONY: up down test lint seed
+.PHONY: up down test lint seed rollup
 
 up:
 	docker compose up --build
@@ -17,3 +17,6 @@ lint:
 seed:
 	$(PY) generator/generate.py
 	$(PY) generator/loader.py
+
+rollup:
+	$(PY) generator/loader.py --rollup
