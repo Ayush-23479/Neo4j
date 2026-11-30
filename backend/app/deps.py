@@ -1,8 +1,8 @@
-from fastapi import Request, HTTPException, status
-from jose import JWTError, jwt
+import jwt
+from fastapi import HTTPException, Request, status
 
-from app.graph.client import GraphClient
 from app.config import get_settings
+from app.graph.client import GraphClient
 
 
 def get_graph(request: Request) -> GraphClient:
@@ -46,11 +46,11 @@ async def authenticate(request: Request) -> str | None:
                 detail="Token missing subject",
             )
         return sub
-    except JWTError as exc:
+    except jwt.PyJWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid token: {exc}",
-        )
+            detail="Invalid token",
+        ) from None
 
 
 def require_service_role() -> str | None:
