@@ -220,14 +220,14 @@ def generate(out_dir: Path | None = None, write_docs: bool = True) -> dict:
     counters = {"pay": 0, "event": 0, "msg": 0, "entry": 0, "arrival": 0}
     planted_payments: dict[str, dict] = {}
 
-    def add_message(msg_type, payment, ts, status, xml):
+    def add_message(msg_type, payment, ts, status, xml, amount=None):
         counters["msg"] += 1
         counters["arrival"] += 1
         bank_messages.append({
             "msgId": f"M-{counters['msg']:06d}", "type": msg_type, "ts": iso(ts), "status": status,
             "uetr": payment["uetr"], "endToEndId": payment["endToEndId"],
-            "amount": payment["amount"], "currency": payment["currency"],
-            "arrivalSeq": counters["arrival"], "xml": xml,
+            "amount": payment["amount"] if amount is None else round(amount, 2),
+            "currency": payment["currency"], "arrivalSeq": counters["arrival"], "xml": xml,
         })
         return bank_messages[-1]
 
@@ -295,7 +295,7 @@ def generate(out_dir: Path | None = None, write_docs: bool = True) -> dict:
             add_message("camt.053", payment, created + timedelta(hours=1), "BOOK",
                         camt053(f"M-{counters['msg'] + 1:06d}", payment["uetr"],
                                 payment["endToEndId"], received, currency, creditor,
-                                iso(created + timedelta(hours=1))))
+                                iso(created + timedelta(hours=1))), amount=received)
         return payment
 
     everyone = background_persons + background_companies

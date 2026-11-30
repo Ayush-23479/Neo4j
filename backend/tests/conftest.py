@@ -53,3 +53,17 @@ def seeded_graph(seed_dir, tmp_path_factory):
     client = GraphClient(str(store))
     yield client
     asyncio.run(client.close())
+
+
+@pytest.fixture(scope="module")
+def linked_graph(seeded_graph):
+    """The seeded graph after Task 9 and 10: records linked to payments, roll-ups built."""
+    from app.detect.matcher import relink_orphans
+    from app.screening.profile import build_rollups
+
+    async def prepare():
+        await relink_orphans(seeded_graph)
+        await build_rollups(seeded_graph)
+
+    asyncio.run(prepare())
+    return seeded_graph
