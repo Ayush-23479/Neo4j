@@ -1,3 +1,5 @@
+import json
+import os
 import re
 from typing import Annotated
 
@@ -7,7 +9,8 @@ from app.deps import get_graph, require_service_role
 from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.ingest import service
-from app.ingest.iso20022 import parse_message
+from app.ingest.iso20022 import MAX_XML_BYTES, parse_json_message, parse_message
+from app.ingest.limits import read_limited
 from app.ingest.models import (
     BankMessageIn,
     IngestResult,
@@ -64,7 +67,16 @@ async def post_bank_message_xml(request: Request, key: Key, graph: Graph) -> Ing
     """Read a raw ISO 20022 message (pacs.008, pacs.002 or camt.053).
 
     The body is XML, not JSON. It is capped, parsed with defusedxml and read by
-    `parse_message`; then the Task 6 ingest service stores it.
+    `parse_message`; then the Task 6 ingest service stores it. With XML_MODE=json the body
+    is the same message as JSON (pacs.008, pacs.002 or camt.053 fields).
     """
-    message = parse_message(await request.body())
+    raw = await read_limited(request, MAX_XML_BYTES)
+    if (os.getenv("XML_MODE") or "xml").strip().lower() == "json":
+        # Fallback for a demo without raw XML: the same fields as JSON (generator format).
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            raise ApiError(400, "invalid_message", "The body is not JSON.") from None
+        return await service.ingest_bank_message(graph, key, parse_json_message(data))
+    message = parse_message(raw)
     return await service.ingest_bank_message(graph, key, message)
