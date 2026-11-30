@@ -9,7 +9,7 @@ down:
 	docker compose down
 
 test:
-	cd backend && pytest
+	cd backend && .venv/bin/python -m pytest
 
 lint:
 	cd backend && ruff check . && cd ../frontend && npm run lint

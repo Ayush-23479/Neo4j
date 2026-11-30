@@ -1,23 +1,6 @@
-"""Task 8: the PayPal webhook route.
-
-`POST /ingest/paypal/webhook` is where PayPal delivers its sandbox events.
-
-The order of the steps matters and never changes:
-
-1. **PayPal's signature check runs first.** A delivery that PayPal cannot
-   confirm is answered with 400 and nothing at all is written to the graph.
-2. **An event id that was seen before is dropped.** PayPal sends the same
-   delivery again when it does not get a 2xx answer, and a replay must not
-   create a second event.
-3. **The event is turned into a `PayPalEventIn`** and handed to the Task 6
-   ingest service, which writes the `PayPalEvent` node.
-
-`paypal_replay.py` calls `store_paypal_event` as well, so a recorded delivery
-goes through exactly the same code.
-"""
-
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
@@ -29,6 +12,7 @@ from app.deps import get_graph
 from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.ingest import service
+from app.ingest.limits import read_limited
 from app.ingest.models import IngestResult, PayPalEventIn
 from app.ingest.paypal_client import PayPalClient, PayPalError, normalise_headers
 
@@ -38,6 +22,9 @@ router = APIRouter(prefix="/ingest/paypal", tags=["paypal"])
 
 #: The scope the Task 6 service uses for its idempotency keys.
 IDEMPOTENCY_SCOPE = "paypal"
+
+#: A PayPal webhook is a few KB; anything over 64 KB is refused before it is read.
+MAX_WEBHOOK_BYTES = 64 * 1024
 
 
 def get_paypal(request: Request) -> PayPalClient:
@@ -171,7 +158,7 @@ async def post_paypal_webhook(
 ) -> IngestResult:
     """Take one PayPal webhook delivery."""
     try:
-        event = await request.json()
+        event = json.loads(await read_limited(request, MAX_WEBHOOK_BYTES))
     except ValueError:
         raise ApiError(400, "invalid_event", "The webhook body is not JSON.") from None
     if not isinstance(event, dict):

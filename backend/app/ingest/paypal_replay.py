@@ -1,19 +1,3 @@
-"""Task 8: replay recorded PayPal sandbox events.
-
-The fallback for a demo without live PayPal. The deliveries recorded in
-`backend/tests/fixtures/paypal/*.json` go through the same code as a live
-webhook, including a signature check.
-
-The check for a recorded delivery is `local_test_verifier`. It only works when
-`DEMO_MODE=local`, because it stands in for PayPal's own signature check: it
-accepts a delivery only when it is one of the recorded sandbox deliveries and
-it carries the transmission headers PayPal sent with it. Outside local demo
-mode it refuses, because a local check is not a real signature check.
-
-The recorded signatures are not real PayPal signatures. Only PayPal's verify
-endpoint can confirm a live delivery.
-"""
-
 from __future__ import annotations
 
 import json
@@ -79,19 +63,15 @@ async def local_test_verifier(headers: dict[str, str] | None, event: dict[str, A
     if any(not sent.get(name) for name in required):
         return False
 
-    event_id = str(event.get("id") or "")
+    # The WHOLE event and ALL five transmission headers must equal a recorded delivery.
+    # Matching on the ids alone would let anyone change the amount or custom_id of a
+    # recorded event and still pass.
     for delivery in recorded_deliveries():
         recorded_event = delivery.get("event")
-        if not isinstance(recorded_event, dict):
-            continue
-        if str(recorded_event.get("id") or "") != event_id:
+        if not isinstance(recorded_event, dict) or recorded_event != event:
             continue
         recorded_headers = normalise_headers(delivery.get("headers"))
-        return (
-            bool(recorded_headers.get("paypal-transmission-id"))
-            and recorded_headers.get("paypal-transmission-id")
-            == sent.get("paypal-transmission-id")
-        )
+        return all(recorded_headers.get(name) == sent.get(name) for name in required)
     return False
 
 

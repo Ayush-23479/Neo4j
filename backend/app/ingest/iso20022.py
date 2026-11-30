@@ -316,3 +316,19 @@ def parse_message(xml_bytes: bytes) -> BankMessageIn:
         )
     except ValidationError as exc:
         raise ApiError(400, "invalid_message", _first_validation_message(exc)) from exc
+
+
+def parse_json_message(data: object) -> BankMessageIn:
+    """XML_MODE=json fallback: the same fields as JSON, for the same three message types.
+
+    Values are never echoed back in the error.
+    """
+    if not isinstance(data, dict):
+        raise ApiError(400, "invalid_message", "The body is not a JSON object.")
+    try:
+        return BankMessageIn.model_validate(data)
+    except ValidationError as exc:
+        fields = sorted({str(e["loc"][0]) if e["loc"] else "body" for e in exc.errors()})
+        raise ApiError(
+            422, "missing_field", f"These fields are missing or not usable: {', '.join(fields)}."
+        ) from exc

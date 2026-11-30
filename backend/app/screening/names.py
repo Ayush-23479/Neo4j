@@ -30,6 +30,9 @@ from app.screening.profile import get_profile
 
 # A score at or above this is worth a look. Tune on the watchlist data.
 CANDIDATE_MIN_SCORE = 0.88
+# Only a score at or above this can be called the same person or ruled out (starting value).
+SAME_PERSON_MIN_SCORE = 0.93
+MAX_NAME_LENGTH = 200
 
 SAME_PERSON_LIKELY = "SAME_PERSON_LIKELY"
 NEEDS_REVIEW = "NEEDS_REVIEW"
@@ -58,7 +61,7 @@ def normalize(name: str) -> str:
     """
     if not name:
         return ""
-    text = unicodedata.normalize("NFKD", name)
+    text = unicodedata.normalize("NFKD", name[:MAX_NAME_LENGTH])
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     text = text.casefold()
     text = "".join(ch if ch.isalnum() else " " for ch in text)
@@ -95,10 +98,11 @@ def decide_verdict(
     """
     if score < CANDIDATE_MIN_SCORE:
         return DIFFERENT_PERSON
-    if birth_year_match is False or country_match is False:
-        return DIFFERENT_PERSON
-    if birth_year_match and country_match:
-        return SAME_PERSON_LIKELY
+    if score >= SAME_PERSON_MIN_SCORE:
+        if birth_year_match is False or country_match is False:
+            return DIFFERENT_PERSON
+        if birth_year_match and country_match:
+            return SAME_PERSON_LIKELY
     return NEEDS_REVIEW
 
 
