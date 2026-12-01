@@ -6,6 +6,7 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY app ./app
+RUN mkdir -p /app/data && chown appuser /app/data
 RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .
 
 USER appuser
