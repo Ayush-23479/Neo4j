@@ -148,6 +148,26 @@ Shortcuts from the repo root (need `make`):
 | `make test` | backend tests |
 | `make lint` | ruff and frontend lint |
 
+## API and login
+
+Interactive docs are served at `/docs` (OpenAPI, built from the Pydantic models). Log in with
+`POST /auth/login`. In `DEMO_MODE=local` the demo users are `analyst` / `analyst-demo` and
+`admin` / `admin-demo`; otherwise set `ANALYST_PASSWORD` and `ADMIN_PASSWORD`. Tokens are short
+lived and carry the role. Every route needs a token. Only the `analyst` role can release or
+reject a held payment, and each review is written to the audit trail.
+
+| Route | Purpose |
+|---|---|
+| `GET /payments/lookup?q=` | Find a payment by UETR, end-to-end id or a PayPal, bank or ledger id |
+| `POST /payments/{uetr}/screen` | Screen once (a repeat returns the first decision) and run the detectors |
+| `GET /payments/{uetr}/lineage` | Payment, timeline, findings and decision with its plain-English reason |
+| `GET /payments/{uetr}/decision` | The decision and its masked evidence path |
+| `GET /review/queue` | Held payments |
+| `POST /payments/{uetr}/review` | `{"action": "release" \| "reject"}` (analyst only) |
+| `GET /decisions/verify` | Check the decision hash chain |
+
+The read-only MCP server for agents is not documented here yet. Its exact command has not been
+verified against the installed Relate version.
 ## Environment variables
 
 Defined in `.env.example`. Names only here, values live in `.env`.
