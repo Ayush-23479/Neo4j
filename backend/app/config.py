@@ -14,7 +14,11 @@ class Settings(BaseModel):
     mule_window_hours: int = 24
     demo_mode: str = "local"
     jwt_secret: str | None = None
-    jwt_ttl_minutes: int = 15
+    jwt_ttl_minutes: int = Field(default=15, ge=1, le=60)  # short-lived tokens
+    login_rate: str = "5/minute"
+    screen_rate: str = "30/minute"
+    cors_origins: list[str] = Field(default_factory=list)  # empty: same-origin only
+    max_body_bytes: int = Field(default=1_048_576, ge=1024)
 
 
 def _env(name: str, default: str | None = None) -> str | None:
@@ -41,9 +45,17 @@ def load_settings() -> Settings:
         demo_mode=_env("DEMO_MODE", "local") or "local",
         jwt_secret=_env("JWT_SECRET"),
         jwt_ttl_minutes=int(_env("JWT_TTL_MINUTES", "15") or 15),
+        login_rate=_env("LOGIN_RATE_LIMIT", "5/minute") or "5/minute",
+        screen_rate=_env("SCREEN_RATE_LIMIT", "30/minute") or "30/minute",
+        cors_origins=[o.strip() for o in (_env("CORS_ORIGINS", "") or "").split(",") if o.strip()],
+        max_body_bytes=int(_env("MAX_BODY_BYTES", "1048576") or 1048576),
     )
     if settings.demo_mode != "local" and not settings.jwt_secret:
         raise RuntimeError("JWT_SECRET is required when DEMO_MODE is not 'local'.")
+    if settings.jwt_secret and len(settings.jwt_secret) < 32:
+        raise RuntimeError("JWT_SECRET must be at least 32 characters.")
+    if "*" in settings.cors_origins:
+        raise RuntimeError("CORS_ORIGINS must list exact origins, not *.")
     return settings
 
 

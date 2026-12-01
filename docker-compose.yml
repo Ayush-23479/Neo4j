@@ -7,15 +7,23 @@ services:
     volumes:
       - ./data:/app/data          # Relate store file lives here
       - ./graph:/app/graph:ro     # schema.cypher, read at startup
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
       interval: 10s
       timeout: 3s
       retries: 5
-
   frontend:
     build: ./frontend
     depends_on:
       - backend
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "3000:8080"     # the only published port

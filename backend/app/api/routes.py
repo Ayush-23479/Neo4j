@@ -5,7 +5,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Request
 
 from app import auth
 from app.api.explain import explain, path_view
@@ -33,6 +33,7 @@ from app.detect.timeline import build_timeline
 from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.screening.profile import get_profile
+from app.security import limiter, login_limit, screen_limit
 
 logger = logging.getLogger("app.api")
 
@@ -69,7 +70,8 @@ async def _payment_or_404(graph: GraphClient, uetr: str) -> dict:
 
 
 @router.post("/auth/login", response_model=LoginOut)
-async def login(body: LoginIn) -> LoginOut:
+@limiter.limit(login_limit)
+async def login(request: Request, body: LoginIn) -> LoginOut:
     token, role, ttl = auth.login(body.username, body.password)
     return LoginOut(token=token, role=role, expiresIn=ttl)
 
@@ -91,7 +93,8 @@ async def lookup(
 
 
 @router.post("/payments/{uetr}/screen", response_model=DecisionView)
-async def screen(uetr: Uetr, _: AnyRole, graph: Graph) -> DecisionView:
+@limiter.limit(screen_limit)
+async def screen(request: Request, uetr: Uetr, _: AnyRole, graph: Graph) -> DecisionView:
     """Screen a payment (once: repeating returns the first decision) and run the detectors."""
     decision = await screen_payment(graph, uetr)
     await run_detectors(graph, uetr)

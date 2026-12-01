@@ -310,7 +310,7 @@ async def test_the_replay_goes_through_the_same_code_path(app_env):
 
 async def test_the_replay_is_refused_outside_local_demo_mode(app_env, monkeypatch):
     monkeypatch.setenv("DEMO_MODE", "demo")
-    monkeypatch.setenv("JWT_SECRET", "a-long-test-only-secret")
+    monkeypatch.setenv("JWT_SECRET", "a-long-test-only-secret-" + "x" * 16)
     async with app.router.lifespan_context(app):
         with pytest.raises(RuntimeError):
             await replay_recorded_events(app.state.graph)

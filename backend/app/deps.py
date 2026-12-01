@@ -1,7 +1,8 @@
-import jwt
-from fastapi import HTTPException, Request, status
+from fastapi import Request
 
+from app.auth import current_user
 from app.config import get_settings
+from app.errors import ApiError
 from app.graph.client import GraphClient
 
 
@@ -10,44 +11,16 @@ def get_graph(request: Request) -> GraphClient:
     return request.app.state.graph
 
 
-settings = get_settings()
-
-
 async def authenticate(request: Request) -> str | None:
-    """Task 15: JWT authentication.
+    """Guard for the ingest API.
 
-    Expected Authorization header: Bearer <jwt_token>
-    Validates the token using the configured JWT_SECRET and JWT_TTL_MINUTES.
-    Returns the subject (sub) claim if valid, or None when DEMO_MODE=local
-    (so the ingest API works in development without a real token).
-    Raises HTTPException 401 when the token is missing and not in local mode.
+    DEMO_MODE=local skips the check so the generator and tests can load data; nginx blocks
+    /api/ingest from outside either way. In every other mode the caller needs a valid token
+    with the admin role. Returns the subject, or None in local mode.
     """
-    # In local/demo mode, skip authentication (the nginx layer handles network restriction)
-    if settings.demo_mode == "local":
+    if get_settings().demo_mode == "local":
         return None
-
-    auth = request.headers.get("Authorization", "")
-    if not auth.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid Authorization header",
-        )
-    token = auth[len("Bearer "):]
-    try:
-        payload = jwt.decode(
-            token,
-            settings.jwt_secret,
-            algorithms=["HS256"],
-        )
-        sub: str | None = payload.get("sub")
-        if not sub:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Token missing subject",
-            )
-        return sub
-    except jwt.PyJWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token",
-        ) from None
+    user = current_user(request)
+    if user.role != "admin":
+        raise ApiError(403, "forbidden", "Only the admin role may ingest records.")
+    return user.username
