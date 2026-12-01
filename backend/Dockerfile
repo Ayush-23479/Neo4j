@@ -9,7 +9,9 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY app ./app
 RUN mkdir -p /app/data && chown appuser /app/data
-RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" && pip install --no-cache-dir .
+# pip is not needed at runtime. Removing it keeps the image small and drops pip's vendored
+# packages (its SBOM lists setuptools 70.3.0 for pkg_resources, which Trivy flags).
+RUN pip install --no-cache-dir . && pip uninstall -y pip
 USER appuser
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
