@@ -51,18 +51,3 @@ async def authenticate(request: Request) -> str | None:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
         ) from None
-
-
-def require_service_role() -> str | None:
-    """Task 15: Real authentication replaces the placeholder.
-
-    Returns the authenticated subject (e.g. service principal id),
-    or None if in local mode. Raises HTTPException if the caller is not
-    authenticated and not in local mode.
-    FastAPI will use this as a dependency via Depends(require_service_role).
-    """
-    if settings.demo_mode == "local":
-        return None
-    # In production mode, would validate JWT - for now return None
-    # and rely on the nginx layer for network restriction.
-    return None

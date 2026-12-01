@@ -2,7 +2,6 @@ import json
 import logging
 import os
 import re
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request, Security
@@ -84,36 +83,3 @@ async def post_bank_message_xml(request: Request, key: Key, graph: Graph) -> Ing
         return await service.ingest_bank_message(graph, key, parse_json_message(data))
     message = parse_message(raw)
     return await service.ingest_bank_message(graph, key, message)
-
-
-@router.post("/payment/{uetr}/review", response_model=IngestResult)
-async def post_payment_review(
-    uetr: str,
-    new_status: str,
-    graph: Graph,
-    subject: Annotated[str | None, Depends(authenticate)],
-) -> IngestResult:
-    """Release or reject a HELD payment (RELEASED or REJECTED) and write an audit event.
-
-    The Decision is not rewritten: it stays as the tamper-evident record of the screening.
-    """
-    if new_status not in ("RELEASED", "REJECTED"):
-        raise ApiError(400, "invalid_status", "Status must be one of: RELEASED, REJECTED")
-    payment = await graph.run_named("get_payment", {"uetr": uetr})
-    if not payment:
-        raise ApiError(404, "payment_not_found", "No such payment.")
-    if payment[0]["status"] != "HELD":
-        raise ApiError(400, "not_held", "Payment is not HELD; no review needed.")
-    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    await graph.run_write(
-        "update_payment_status",
-        {
-            "uetr": uetr,
-            "status": new_status,
-            "auditId": f"AUD-{uetr}-{new_status}",
-            "actor": subject or "local",
-            "now": now,
-        },
-    )
-    logger.info("payment_reviewed uetr=%s old_status=HELD new_status=%s", uetr, new_status)
-    return IngestResult(id=uetr, created=True, duplicate=False)
