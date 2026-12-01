@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env && mkdir -p data && chmod 777 data
+      - run: cp .env.example .env && mkdir -p data && chmod -R a+rwX data
       - run: docker compose up -d --build --wait
       - uses: zaproxy/action-baseline@v0.14.0
         with:
