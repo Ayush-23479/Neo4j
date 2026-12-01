@@ -49,7 +49,7 @@ jobs:
         run: |
           found=0
           for f in backend.json frontend.json; do
-            list=$(jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | "\($t): \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.Severity) \(.VulnerabilityID) \(.PkgPath // "")"' "$f" | sort -u)
+            list=$(jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | "\($t): \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.Severity) \(.VulnerabilityID) path=\(.PkgPath // "") layer=\(.Layer.CreatedBy // .Layer.DiffID // "")"' "$f" | sort -u)
             if [ -n "$list" ]; then
               found=1
               echo "$list"
