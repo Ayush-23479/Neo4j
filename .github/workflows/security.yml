@@ -33,14 +33,30 @@ jobs:
           image-ref: cg-backend:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
+          format: json
+          output: backend.json
+          exit-code: "0"
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: cg-frontend:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
-
+          format: json
+          output: frontend.json
+          exit-code: "0"
+          skip-setup-trivy: true
+      - name: Fail on fixable HIGH or CRITICAL findings
+        run: |
+          found=0
+          for f in backend.json frontend.json; do
+            list=$(jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | "\($t): \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.Severity) \(.VulnerabilityID)"' "$f" | sort -u)
+            if [ -n "$list" ]; then
+              found=1
+              echo "$list"
+              echo "::error title=Trivy ${f%.json} image::$(echo "$list" | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            fi
+          done
+          exit $found
   zap-baseline:
     name: OWASP ZAP baseline
     runs-on: ubuntu-latest
