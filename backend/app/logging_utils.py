@@ -28,8 +28,13 @@ def mask(text: str) -> str:
 
 class MaskingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = mask(record.getMessage())
-        record.args = None
+        if isinstance(record.args, tuple) and record.args:
+            # Keep the args: some formatters (uvicorn's access log) unpack them. Mask each one.
+            record.msg = mask(str(record.msg))
+            record.args = tuple(mask(a) if isinstance(a, str) else a for a in record.args)
+        else:
+            record.msg = mask(record.getMessage())
+            record.args = None
         return True
 
 

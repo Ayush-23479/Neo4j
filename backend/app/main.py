@@ -19,6 +19,7 @@ from app.ingest.paypal_webhook import router as paypal_router
 from app.ingest.router import router as ingest_router
 from app.logging_utils import configure_logging
 from app.screening.router import router as screening_router
+from app.security import install_security
 
 logger = logging.getLogger("app")
 
@@ -61,6 +62,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 install_error_handlers(app)
+install_security(app)
 for _router in (
     api_router,
     ingest_router,
