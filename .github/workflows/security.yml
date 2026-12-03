@@ -1,0 +1,88 @@
+name: Security scans
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  trivy-fs:
+    name: Trivy (dependencies, config, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          skip-dirs: legacy,node_modules
+
+  trivy-images:
+    name: Trivy (container images)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cg-backend:ci backend
+      - run: docker build -t cg-frontend:ci frontend
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cg-backend:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: json
+          output: backend.json
+          exit-code: "0"
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cg-frontend:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: json
+          output: frontend.json
+          exit-code: "0"
+          skip-setup-trivy: true
+      - name: Fail on fixable HIGH or CRITICAL findings
+        run: |
+          found=0
+          for f in backend.json frontend.json; do
+            list=$(jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | "\($t): \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.Severity) \(.VulnerabilityID) path=\(.PkgPath // "") layer=\(.Layer.CreatedBy // .Layer.DiffID // "")"' "$f" | sort -u)
+            if [ -n "$list" ]; then
+              found=1
+              echo "$list"
+              echo "::error title=Trivy ${f%.json} image::$(echo "$list" | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            fi
+          done
+          exit $found
+  zap-baseline:
+    name: OWASP ZAP baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && mkdir -p data && chmod -R a+rwX data
+      - run: docker compose up -d --build --wait
+      - uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://localhost:3000
+          rules_file_name: .zap/rules.tsv
+          allow_issue_writing: false
+          fail_action: true
+      - if: failure()
+        name: Show compose state and logs
+        run: |
+          docker compose logs --no-color --tail 200 || true
+          docker compose logs --no-color --tail 12 backend > compose.txt 2>&1 || true
+          cat compose.txt
+          body=$(sed -e 's/%/%25/g' compose.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=docker compose::${body}"
+      - if: failure()
+        name: Show ZAP alerts
+        run: |
+          if [ -f report_json.json ]; then
+            list=$(jq -r '.site[]?.alerts[]? | "\(.pluginid) \(.riskdesc) \(.alert)"' report_json.json | sort -u)
+            echo "$list"
+            echo "::error title=ZAP alerts::$(echo "$list" | sed ':a;N;$!ba;s/\n/%0A/g')"
+          fi

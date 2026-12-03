@@ -1,0 +1,3 @@
+10049	IGNORE	(Storable and Cacheable Content: informational; static assets are meant to be cached)
+10109	IGNORE	(Modern Web Application: informational, the UI is a React single-page app)
+

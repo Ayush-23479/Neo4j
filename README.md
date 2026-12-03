@@ -191,6 +191,7 @@ gitleaks and CodeQL. Dependabot opens weekly update pull requests.
 |---|---|
 | `failed to connect to the docker API ... docker.sock` | Docker Desktop is not running. Open it, wait for "Engine running", try again. |
 | `no such service: #` | You pasted a line with a `# comment` into zsh. Run the command without the comment. |
+| Backend exits with `OperationalError: io error: Permission denied` (Linux) | The backend runs as uid 10001 and must write `data/graph.rl`. Run `chmod -R a+rwX data` once. |
 | Port 3000 is already in use | Change `"3000:8080"` in `docker-compose.yml`, or stop the other app. |
 | `python3.12: command not found` | Use `python3` if it is 3.12 or newer, or `brew install python@3.12`. |
 | Frontend shows "backend not reachable" | Backend is not running. Start Docker, or run uvicorn as in section 3. |

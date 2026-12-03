@@ -20,6 +20,8 @@ def app_env(tmp_path, monkeypatch):
     """Point the app at its own temporary graph file."""
     monkeypatch.setenv("RELATE_PATH", str(tmp_path / "app_test.rl"))
     monkeypatch.setenv("DEMO_MODE", "local")
+    monkeypatch.setenv("LOGIN_RATE_LIMIT", "1000/minute")
+    monkeypatch.setenv("SCREEN_RATE_LIMIT", "1000/minute")
     monkeypatch.delenv("GRAPH_QUERY_DIR", raising=False)
     get_settings.cache_clear()
     yield tmp_path

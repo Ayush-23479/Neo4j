@@ -34,3 +34,18 @@ def test_filter_masks_log_records(caplog):
     with caplog.at_level(logging.INFO, logger="app.test_filter"):
         logger.info("contact %s", "me@example.org")
     assert "me@example.org" not in caplog.text
+
+def test_filter_keeps_args_for_uvicorn_access_log(caplog):
+    from uvicorn.logging import AccessFormatter
+
+    logger = logging.getLogger("app.test_access")
+    logger.addFilter(MaskingFilter())
+    handler = logging.StreamHandler()
+    handler.setFormatter(AccessFormatter("%(client_addr)s %(request_line)s %(status_code)s"))
+    logger.addHandler(handler)
+    with caplog.at_level(logging.INFO, logger="app.test_access"):
+        logger.info('%s - "%s %s HTTP/%s" %d', "1.2.3.4:5", "GET", "/x?e=a@b.co", "1.1", 200)
+    record = caplog.records[-1]
+    assert record.args[2] == "/x?e=***"
+    assert handler.format(record) == "1.2.3.4:5 GET /x?e=*** HTTP/1.1 200 OK"
+    logger.removeHandler(handler)
