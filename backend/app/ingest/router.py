@@ -1,11 +1,12 @@
 import json
+import logging
 import os
 import re
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Request, Security
 
-from app.deps import get_graph, require_service_role
+from app.deps import authenticate, get_graph
 from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.ingest import service
@@ -19,8 +20,10 @@ from app.ingest.models import (
     PayPalEventIn,
 )
 
+logger = logging.getLogger("app.ingest.review")
+
 router = APIRouter(
-    prefix="/ingest", tags=["ingest"], dependencies=[Depends(require_service_role)]
+    prefix="/ingest", tags=["ingest"], dependencies=[Security(authenticate)]
 )
 
 _KEY = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
