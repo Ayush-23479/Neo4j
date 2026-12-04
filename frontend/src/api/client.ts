@@ -1,4 +1,5 @@
-import type { DecisionView, LineageOut, LoginOut, PartyView, QueueItem } from "./types";
+import type { DecisionView, LineageOut, LoginOut, PartyView, QueueItem } from "../types";
+import { mockApi } from "./mock";
 
 // The token lives in this variable only: not in localStorage, not in a cookie.
 let token: string | null = null;
@@ -13,6 +14,17 @@ export class ApiFailure extends Error {
     super(message);
     this.status = status;
   }
+}
+
+export interface Api {
+  login(username: string, password: string): Promise<LoginOut>;
+  lookup(q: string): Promise<{ uetr: string }>;
+  screen(uetr: string): Promise<DecisionView>;
+  lineage(uetr: string): Promise<LineageOut>;
+  queue(): Promise<QueueItem[]>;
+  review(uetr: string, action: "release" | "reject"): Promise<{ uetr: string; status: string }>;
+  party(id: string): Promise<PartyView>;
+  verify(): Promise<{ ok: boolean; checked: number; brokenAtId: string | null }>;
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -39,14 +51,18 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 const enc = encodeURIComponent;
 
-export const api = {
-  login: (username: string, password: string) => request<LoginOut>("POST", "/auth/login", { username, password }),
-  lookup: (q: string) => request<{ uetr: string }>("GET", `/payments/lookup?q=${enc(q)}`),
-  screen: (uetr: string) => request<DecisionView>("POST", `/payments/${enc(uetr)}/screen`),
-  lineage: (uetr: string) => request<LineageOut>("GET", `/payments/${enc(uetr)}/lineage`),
+const realApi: Api = {
+  login: (username, password) => request<LoginOut>("POST", "/auth/login", { username, password }),
+  lookup: (q) => request<{ uetr: string }>("GET", `/payments/lookup?q=${enc(q)}`),
+  screen: (uetr) => request<DecisionView>("POST", `/payments/${enc(uetr)}/screen`),
+  lineage: (uetr) => request<LineageOut>("GET", `/payments/${enc(uetr)}/lineage`),
   queue: () => request<QueueItem[]>("GET", "/review/queue"),
-  review: (uetr: string, action: "release" | "reject") =>
+  review: (uetr, action) =>
     request<{ uetr: string; status: string }>("POST", `/payments/${enc(uetr)}/review`, { action }),
-  party: (id: string) => request<PartyView>("GET", `/parties/${enc(id)}`),
+  party: (id) => request<PartyView>("GET", `/parties/${enc(id)}`),
   verify: () => request<{ ok: boolean; checked: number; brokenAtId: string | null }>("GET", "/decisions/verify"),
 };
+
+/** VITE_MOCK=1 runs the whole UI on built-in synthetic data, with no backend. */
+export const MOCK_MODE = import.meta.env.VITE_MOCK === "1";
+export const api: Api = MOCK_MODE ? mockApi : realApi;

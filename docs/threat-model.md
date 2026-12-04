@@ -42,3 +42,10 @@ published by Docker Compose. The backend and the Relate store are reachable only
 ruff, pytest, Bandit, pip-audit, gitleaks (`ci.yml`); CodeQL (`codeql.yml`); Trivy for files and
 both images, and OWASP ZAP baseline against the running stack (`security.yml`); Dependabot and
 GitHub secret scanning for updates and leaked tokens.
+
+
+## Where to check each measure
+
+See `docs/security-coverage.md` (measure, file and test) and `docs/security-findings.md`
+(what was found, what is fixed, what is still open). None of this is a claim that the system
+is secure; it is a list of measures that can be checked.
