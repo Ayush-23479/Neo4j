@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
-import type { QueueItem } from "./types";
+import { api } from "../api/client";
+import type { QueueItem } from "../types";
 
 export default function Queue({ onOpen }: { onOpen: (uetr: string) => void }) {
   const [items, setItems] = useState<QueueItem[] | null>(null);
@@ -20,20 +20,22 @@ export default function Queue({ onOpen }: { onOpen: (uetr: string) => void }) {
 
   return (
     <section className="card" aria-labelledby="queue-title">
-      <div className="row">
+      <div className="row spread">
         <h2 id="queue-title">Review queue</h2>
         <button type="button" className="secondary" onClick={() => void load()}>Refresh</button>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {!error && items === null && <p role="status">Loading...</p>}
-      {items && items.length === 0 && <p>No held payments. Screen a payment to see it here.</p>}
+      {items && items.length === 0 && <p className="muted">No held payments. Search for a payment to screen it.</p>}
       {items && items.length > 0 && (
-        <ul className="list">
+        <ul className="queue">
           {items.map((item) => (
             <li key={item.uetr}>
-              <button type="button" className="link" onClick={() => onOpen(item.uetr)}>{item.uetr}</button>
-              <span className="muted"> {item.amount} {item.currency}</span>
-              {item.explanation && <p>{item.explanation}</p>}
+              <div className="row spread">
+                <button type="button" className="link mono" onClick={() => onOpen(item.uetr)}>{item.uetr}</button>
+                <strong>{item.amount} {item.currency}</strong>
+              </div>
+              {item.explanation && <p className="muted small">{item.explanation}</p>}
             </li>
           ))}
         </ul>

@@ -138,11 +138,16 @@ uvicorn app.main:app --reload
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm run lint
+npm test
+npm run build
 ```
 
 Open http://localhost:5173. Requests to `/api` are proxied to the backend on port 8000.
+
+No backend? Run the UI on built-in synthetic data: `npm run dev:mock` (log in as `analyst` /
+`analyst-demo`, then search `hidden` or `clear`). `VITE_GRAPH_VIEW=list` shows the evidence path
+as a list only.
 
 ## 4. Tests and checks
 
