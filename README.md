@@ -1,4 +1,6 @@
-# Explainable Payment Holds
+# GlassRail
+
+Explainable payment holds: screen cross-border payments on a graph, keep the path as proof, and show where the money is.
 
 > **All data is synthetic. PayPal is sandbox only. No real money, people or watchlists.**
 
@@ -7,12 +9,42 @@ whether a payment looks risky, keeps the proof (a graph path), and shows where t
 
 ## Use case
 
-TODO (Task 20): one paragraph on explainable payment holds, the two checks (name check and
-three-hop graph walk) and the lineage half ("where is my money?").
+Sanctions screening on names alone causes two problems. A payer whose name looks like a watchlist
+entry is frozen and sent to an analyst, even when the birth date, address and payment history all
+differ (a false alarm). A payer with a clean name who owns a company sharing an address with a
+sanctioned company passes, because name matching never looks at that link (a hidden risk).
+
+GlassRail screens each payment by walking the graph up to three links from the payer, through
+ownership, directorships, shared addresses, shared phones and past payments, to any sanctioned
+entity. No path means AUTO-CLEAR. A path means HOLD FOR HUMAN REVIEW, with the path stored as proof
+and explained in one sentence. A name match is only a candidate: it never counts as a link.
+
+The same Payment node also carries its lineage: PayPal sandbox events, ISO 20022-style bank
+messages and ledger entries. That answers "where is my money?" and flags stuck payments, missing
+legs, duplicates and amount mismatches, each pointing at the records that prove it. Analysts review
+held payments, and every release or reject goes to an audit trail.
+
+The relationships that matter: who owns or directs which company, who shares an address or a phone,
+who sent money to whom, and which records belong to which payment.
 
 ## How it uses Relate
 
-TODO (Task 20): single-file or server mode, why, and what the graph models.
+- **Mode:** single file. `data/graph.rl`, opened with the `relate` Python library
+  (`relate-db` on PyPI) inside the FastAPI backend.
+- **Why this mode:** Relate runs in the backend's own process, so there is no database server to run
+  or secure, and the graph survives restarts. Committing the one file lets judges open the exact
+  graph we demo. Relate locks the file, so the API runs one worker and one thread owns the
+  connection (see `docs/relate-notes.md`).
+- **What the graph models:**
+  - Screening: `Person` and `Company` (both also `Party`), `Address`, `Phone`, `BankAccount`,
+    `SanctionedEntity`, `Decision`. Links: `OWNS`, `DIRECTOR_OF`, `REGISTERED_AT`, `SHARES_PHONE`,
+    `SENT_FUNDS_TO` (rolled up from past payments).
+  - Lineage: `Payment`, `PayPalEvent`, `BankMessage`, `LedgerEntry`, `Finding`, `AuditEvent`.
+    Records link to their payment with `CORRELATES_WITH`, which stores how the match was made.
+  - Decisions are hash-chained (`prevHash`), so editing a stored decision is detected.
+- **The core query:** `graph/queries/three_hop_to_sanctioned.cypher`, one Cypher path query over
+  five link types, `*1..3` hops, shortest first, row-capped. Every query in `graph/queries/` is
+  a named file run with parameters only.
 
 ## Tech stack
 
@@ -199,7 +231,20 @@ gitleaks and CodeQL. Dependabot opens weekly update pull requests.
 
 ## Where the data lives
 
-TODO (Task 20): the committed Relate store file inside `data/`, with its real name.
+- **Relate store:** `data/graph.rl` (single file, committed). It holds the seeded synthetic graph.
+- **Seed files:** `data/seed/*.json`, made by `generator/generate.py` with a fixed seed (42), so
+  `make seed` rebuilds the same graph every time.
+- **Planted cases and expected results:** `docs/planted-cases.md`.
+- **Schema and queries:** `graph/schema.cypher` and `graph/queries/*.cypher`.
+
+To look inside the store without the app (stop the backend first, Relate locks the file):
+
+```python
+import relate
+conn = relate.connect("data/graph.rl")
+print(conn.execute("MATCH (p:Party {id: $id})-[r*1..3]-(s:SanctionedEntity) RETURN s.name LIMIT 1",
+                   {"id": "P-HA-001"}).data())
+```
 
 ## Synthetic data and sandbox notice
 
