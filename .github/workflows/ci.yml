@@ -17,7 +17,14 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -e ".[dev]"
       - run: ruff check .
-      - run: pytest
+      - name: pytest
+        run: |
+          set -o pipefail
+          pytest -rfE 2>&1 | tee pytest.txt || {
+            grep -E "^(FAILED|ERROR) |^E  " pytest.txt | head -40 > fails.txt
+            echo "::error title=pytest failures::$(sed -e 's/%/%25/g' fails.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          }
       - run: bandit -r app -ll
       - run: pip-audit
 
