@@ -1,3 +1,4 @@
+import inspect
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -55,11 +56,21 @@ async def lifespan(app: FastAPI):
         await client.close()
 
 
+# Newer FastAPI versions have built-in OpenTelemetry. This app does not use it, and when the
+# installed opentelemetry-api is newer than FastAPI expects, every request fails with a
+# TypeError in get_logger(). Switch it off. Older FastAPI has no such option, so check first.
+_NO_TELEMETRY: dict = (
+    {"telemetry": {"tracing": False, "metrics": False, "logs": False}}
+    if "telemetry" in inspect.signature(FastAPI.__init__).parameters
+    else {}
+)
+
 app = FastAPI(
     title="Explainable Payment Holds",
     description="Synthetic data and PayPal sandbox only.",
     version="0.1.0",
     lifespan=lifespan,
+    **_NO_TELEMETRY,
 )
 install_error_handlers(app)
 install_security(app)
