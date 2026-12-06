@@ -12,6 +12,8 @@ All data is synthetic and PayPal is sandbox only.
 | The container Trivy scan flagged fixable Debian and Alpine packages | High (CI) | `apt-get upgrade` and `apk upgrade` in the Dockerfiles |
 | Compose had no resource limits | Low | `mem_limit`, `cpus` and `pids_limit` on both services |
 | No test proved that every route needs a token | Medium | `tests/test_route_auth_walk.py` |
+| Release and reject events had no hash chain and there was no `/audit/verify` route | Medium | `app/audit/chain.py`, `GET /audit/verify`, `tests/tamper/` |
+| A stray carriage return in `.env.example` could turn the admin password into a hidden character | Low | `app/auth.py` strips the value; `.env.example` line endings fixed; `tests/test_auth_env.py` |
 
 ## Open (accepted for the hackathon)
 

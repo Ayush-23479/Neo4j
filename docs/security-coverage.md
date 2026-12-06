@@ -14,12 +14,13 @@ checked by CI or by reading the file, not by a unit test.
 | 6 | Request body cap (1 MB, 256 KB for XML) | `app/security.py`, `app/ingest/limits.py` | the 413 check in the test above, `tests/test_ingest.py` | Tested |
 | 7 | Security headers (nosniff, DENY, CSP, referrer, permissions) | `app/security.py`, `frontend/nginx.conf` | header asserts in the test above | Tested (API), Config (nginx) |
 | 8 | Strict CORS (exact origins, none by default) | `app/security.py`, `.env.example` `CORS_ORIGINS` | evil origin gets no allow header | Tested |
-| 9 | Input validation (amount > 0, currency allow-list, id and string lengths, extra fields refused) | `app/ingest/models.py` | `tests/test_ingest.py` | Tested |
+| 9 | Input validation (amount > 0, currency allow-list, id and string lengths, extra fields refused) | `app/ingest/models.py` | `tests/test_ingest.py`, `tests/hostile/test_hostile_inputs.py` | Tested |
 | 10 | XML safety (defusedxml, size cap) | `app/ingest/iso20022.py` | `tests/test_iso20022.py` | Tested |
 | 11 | Named queries only, parameters only | `app/graph/client.py` | `tests/test_graph_client.py` | Tested |
 | 12 | No personal data or secrets in logs | `app/logging_utils.py` | `tests/test_logging.py`, `tests/test_pii_in_logs.py`, `test_wrong_login_is_not_logged_with_the_password` | Tested |
 | 13 | Errors are fixed JSON, never echo input | `app/errors.py` | `tests/test_pii_in_logs.py` (response text) | Tested |
-| 14 | Decision chain is tamper-evident | `app/decision/chain.py` | `tests/test_decision.py`, `GET /decisions/verify` | Tested |
+| 14 | Decision chain is tamper-evident | `app/decision/chain.py` | `tests/test_decision.py`, `tests/tamper/test_tamper_evidence.py`, `GET /decisions/verify` | Tested |
+| 14b | Audit chain (release and reject events) is tamper-evident | `app/audit/chain.py` | `tests/tamper/test_tamper_evidence.py`, `GET /audit/verify` | Tested |
 | 15 | PayPal calls go to the sandbox only | `app/ingest/paypal_client.py` | `tests/test_paypal.py` | Tested |
 | 16 | Webhook signature checked before use | `app/ingest/paypal_webhook.py` | `tests/test_paypal.py` | Tested |
 | 17 | Token kept in memory only in the browser | `frontend/src/api/client.ts` | read the file: no `localStorage`, no cookie | Config |

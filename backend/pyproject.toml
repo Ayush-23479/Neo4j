@@ -43,3 +43,4 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
+markers = ["sandbox: the test calls the real PayPal sandbox (none do by default)"]

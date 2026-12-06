@@ -69,3 +69,36 @@ def linked_graph(seeded_graph):
 
     asyncio.run(prepare())
     return seeded_graph
+
+
+@pytest.fixture
+def seeded_store(app_env, seed_dir):
+    """A fresh temporary store: synthetic seed, records matched to payments, roll-ups built.
+
+    Same steps as `make seed`. Never touches the committed data/graph.rl.
+    """
+    store = app_env / "app_test.rl"
+    old = loader.SEED_DIR
+    loader.SEED_DIR = seed_dir
+    conn = relate.connect(str(store))
+    try:
+        loader.load_seed(conn)
+    finally:
+        conn.close()
+        loader.SEED_DIR = old
+    loader.post_load(store)
+    return store
+
+
+@pytest.fixture
+async def api_client(seeded_store):
+    """The real app, started on the fresh store, with an HTTP client in front of it (Task 19)."""
+    import httpx
+    from httpx import ASGITransport
+
+    from app.main import app
+
+    async with app.router.lifespan_context(app):
+        transport = ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://t") as client:
+            yield client

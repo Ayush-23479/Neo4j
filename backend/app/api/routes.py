@@ -1,8 +1,6 @@
-"""Task 15: the routes the screen uses. Every route needs a login; only analysts review."""
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
@@ -24,6 +22,7 @@ from app.api.models import (
     ReviewOut,
     TimelineEvent,
 )
+from app.audit.chain import record_review
 from app.auth import User, require_roles
 from app.decision.chain import Decision, get_decision, verify_chain
 from app.decision.decide import screen_payment
@@ -166,18 +165,7 @@ async def review(uetr: Uetr, body: ReviewIn, user: Analyst, graph: Graph) -> Rev
     if fields["status"] != "HELD":
         raise ApiError(409, "not_held", "Only a HELD payment can be released or rejected.")
     new_status = "RELEASED" if body.action == "release" else "REJECTED"
-    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    async with graph.write_lock:
-        await graph.run_write(
-            "update_payment_status",
-            {
-                "uetr": uetr,
-                "status": new_status,
-                "auditId": f"AUD-{uetr}-{new_status}",
-                "actor": user.username,
-                "now": now,
-            },
-        )
+    await record_review(graph, uetr, new_status, user.username)
     logger.info("payment_reviewed uetr=%s status=%s", uetr, new_status)
     return ReviewOut(uetr=uetr, status=new_status)  # type: ignore[arg-type]
 

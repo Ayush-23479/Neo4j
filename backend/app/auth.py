@@ -1,9 +1,4 @@
-"""Task 15: basic login with analyst and admin roles. Deny by default.
 
-Users come from the environment (ANALYST_PASSWORD, ADMIN_PASSWORD). Only with DEMO_MODE=local do
-they fall back to documented synthetic demo passwords. Tokens are short-lived JWTs (HS256) that
-carry the role. Task 18 hardens this further (rate limits, secret rotation).
-"""
 from __future__ import annotations
 
 import hmac
@@ -35,7 +30,8 @@ def _secret() -> str:
 
 
 def _expected_password(username: str) -> str | None:
-    configured = os.getenv(f"{username.upper()}_PASSWORD")
+    # strip: a .env saved on Windows can leave a stray carriage return on the value
+    configured = (os.getenv(f"{username.upper()}_PASSWORD") or "").strip()
     if configured:
         return configured
     if get_settings().demo_mode == "local":
