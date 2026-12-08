@@ -1,4 +1,4 @@
-# Security findings (Task 18)
+# Security findings 
 
 A list of what was found and what was done. Keep it honest: open items stay open.
 All data is synthetic and PayPal is sandbox only.

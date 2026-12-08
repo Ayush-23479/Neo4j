@@ -1,4 +1,4 @@
-# Reading the graph through MCP (Task 15)
+# Reading the graph through MCP 
 
 Status: **not verified in this repo.** Everything below is the plan, and each step is marked
 with what was and was not confirmed. All data is synthetic and PayPal is sandbox only.

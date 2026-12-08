@@ -1,4 +1,4 @@
-# Relate notes (Task 2)
+# Relate notes 
 
 Only things that were tested or read from official pages. Update the "Your Docker run" rows yourself.
 

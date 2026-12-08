@@ -1,4 +1,4 @@
-# Security coverage (Task 18)
+# Security coverage 
 
 Each measure from the security table of the build plan, where it lives, and the test that
 checks it. "Tested" means a test fails if the measure is removed. "Config" means it is
