@@ -19,6 +19,7 @@ UNIQUE_KEYS = [
     ("Finding", "id"),
     ("AuditEvent", "id"),
     ("Idempotency", "key"),
+    ("AppUser", "username"),
 ]
 
 

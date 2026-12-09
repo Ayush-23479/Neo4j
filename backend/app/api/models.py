@@ -1,8 +1,3 @@
-"""Task 15: the response shapes. The frontend and the OpenAPI docs (/docs) are built from these.
-
-No answer carries a full birth date or a street address: addresses and phone numbers on a
-path are shown as "Address" and "Phone" only.
-"""
 from __future__ import annotations
 
 from typing import Literal
@@ -17,9 +12,14 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class RegisterIn(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
 class LoginOut(BaseModel):
     token: str
-    role: Literal["analyst", "admin"]
+    role: Literal["analyst", "admin", "viewer"]
     expiresIn: int  # noqa: N815
 
 

@@ -6,8 +6,9 @@ from httpx import ASGITransport
 from app.config import get_settings
 from app.main import app
 
-# Public on purpose: health check, login, and the PayPal webhook (checked by its signature).
-PUBLIC = {"/health", "/auth/login", "/ingest/paypal/webhook"}
+# Public on purpose: health check, login, register, and the PayPal webhook
+# (the webhook is checked by its signature).
+PUBLIC = {"/health", "/auth/login", "/auth/register", "/ingest/paypal/webhook"}
 DUMMY = {
     "uetr": "11111111-2222-4333-8444-5555555555aa",
     "party_id": "P-1",

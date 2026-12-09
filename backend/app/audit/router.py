@@ -11,7 +11,7 @@ from app.graph.client import GraphClient
 router = APIRouter(prefix="/audit", tags=["audit"])
 
 Graph = Annotated[GraphClient, Depends(get_graph)]
-AnyRole = Annotated[User, Depends(require_roles("analyst", "admin"))]
+AnyRole = Annotated[User, Depends(require_roles("analyst", "admin", "viewer"))]
 
 
 @router.get("/verify", response_model=ChainOut)

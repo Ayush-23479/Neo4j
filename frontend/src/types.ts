@@ -1,5 +1,5 @@
 // Response shapes of the backend (see backend/app/api/models.py).
-export type Role = "analyst" | "admin";
+export type Role = "analyst" | "admin" | "viewer";
 
 export interface LoginOut { token: string; role: Role; expiresIn: number }
 export interface GraphNode { id: string; label: string; kind: string; partyId: string | null }

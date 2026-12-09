@@ -18,3 +18,6 @@ CREATE CONSTRAINT decision_id_unique IF NOT EXISTS FOR (n:Decision) REQUIRE n.id
 CREATE CONSTRAINT finding_id_unique IF NOT EXISTS FOR (n:Finding) REQUIRE n.id IS UNIQUE
 CREATE CONSTRAINT audit_event_id_unique IF NOT EXISTS FOR (n:AuditEvent) REQUIRE n.id IS UNIQUE
 CREATE CONSTRAINT idempotency_key_unique IF NOT EXISTS FOR (n:Idempotency) REQUIRE n.key IS UNIQUE
+
+// Sign-in accounts created through POST /auth/register (read-only viewers). Not payment data.
+CREATE CONSTRAINT app_user_username_unique IF NOT EXISTS FOR (n:AppUser) REQUIRE n.username IS UNIQUE

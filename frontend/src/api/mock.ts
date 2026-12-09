@@ -87,15 +87,31 @@ function need(uetr: string): LineageOut {
 }
 
 let role: Role | null = null;
+const registered = new Map<string, string>(); // mock accounts live in memory only
 
 export const mockApi: Api = {
   async login(username, password) {
     await delay();
-    if ((username !== "analyst" && username !== "admin") || password !== `${username}-demo`) {
-      throw new Error("Wrong username or password.");
+    const name = username.trim().toLowerCase();
+    if ((name === "analyst" || name === "admin") && password === `${name}-demo`) {
+      role = name;
+      return { token: "mock-token", role: name, expiresIn: 900 };
     }
-    role = username;
-    return { token: "mock-token", role: username, expiresIn: 900 };
+    if (registered.get(name) === password) {
+      role = "viewer";
+      return { token: "mock-token", role: "viewer", expiresIn: 900 };
+    }
+    throw new Error("Wrong username or password.");
+  },
+  async register(username, password) {
+    await delay();
+    const name = username.trim().toLowerCase();
+    if (name === "analyst" || name === "admin" || registered.has(name)) {
+      throw new Error("That username is not available.");
+    }
+    registered.set(name, password);
+    role = "viewer";
+    return { token: "mock-token", role: "viewer", expiresIn: 900 };
   },
   async lookup(q) {
     await delay();

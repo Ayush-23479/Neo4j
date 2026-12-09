@@ -18,6 +18,7 @@ export class ApiFailure extends Error {
 
 export interface Api {
   login(username: string, password: string): Promise<LoginOut>;
+  register(username: string, password: string): Promise<LoginOut>;
   lookup(q: string): Promise<{ uetr: string }>;
   screen(uetr: string): Promise<DecisionView>;
   lineage(uetr: string): Promise<LineageOut>;
@@ -53,6 +54,7 @@ const enc = encodeURIComponent;
 
 const realApi: Api = {
   login: (username, password) => request<LoginOut>("POST", "/auth/login", { username, password }),
+  register: (username, password) => request<LoginOut>("POST", "/auth/register", { username, password }),
   lookup: (q) => request<{ uetr: string }>("GET", `/payments/lookup?q=${enc(q)}`),
   screen: (uetr) => request<DecisionView>("POST", `/payments/${enc(uetr)}/screen`),
   lineage: (uetr) => request<LineageOut>("GET", `/payments/${enc(uetr)}/lineage`),

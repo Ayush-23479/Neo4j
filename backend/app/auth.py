@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import hmac
@@ -13,7 +12,7 @@ from fastapi import Depends, Request
 from app.config import get_settings
 from app.errors import ApiError
 
-Role = Literal["analyst", "admin"]
+Role = Literal["analyst", "admin", "viewer"]
 
 _DEMO_PASSWORDS = {"analyst": "analyst-demo", "admin": "admin-demo"}
 _PROCESS_SECRET = secrets.token_urlsafe(48)  # used only when JWT_SECRET is unset (local mode)
@@ -47,6 +46,12 @@ def login(username: str, password: str) -> tuple[str, Role, int]:
     if expected is None or not ok:
         raise ApiError(401, "invalid_credentials", "Wrong username or password.")
     role: Role = "admin" if username == "admin" else "analyst"
+    token, ttl = issue_token(username, role)
+    return token, role, ttl
+
+
+def issue_token(username: str, role: Role) -> tuple[str, int]:
+    """Sign a short-lived token. Returns (token, seconds until expiry)."""
     ttl = get_settings().jwt_ttl_minutes * 60
     now = datetime.now(UTC)
     token = jwt.encode(
@@ -54,7 +59,7 @@ def login(username: str, password: str) -> tuple[str, Role, int]:
         _secret(),
         algorithm="HS256",
     )
-    return token, role, ttl
+    return token, ttl
 
 
 def current_user(request: Request) -> User:
@@ -70,7 +75,7 @@ def current_user(request: Request) -> User:
         raise ApiError(401, "unauthorized", "Invalid or expired token.") from None
     role = claims.get("role")
     sub = claims.get("sub")
-    if role not in ("analyst", "admin") or not sub:
+    if role not in ("analyst", "admin", "viewer") or not sub:
         raise ApiError(401, "unauthorized", "Invalid token.")
     return User(str(sub), role)
 

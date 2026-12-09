@@ -5,7 +5,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 
-from app import auth
 from app.api.explain import explain, path_view
 from app.api.models import (
     ChainOut,
@@ -18,6 +17,7 @@ from app.api.models import (
     PartyView,
     PaymentSummary,
     QueueItem,
+    RegisterIn,
     ReviewIn,
     ReviewOut,
     TimelineEvent,
@@ -33,13 +33,14 @@ from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.screening.profile import get_profile
 from app.security import limiter, login_limit, screen_limit
+from app.users import login_any, register_user
 
 logger = logging.getLogger("app.api")
 
 router = APIRouter(tags=["api"])
 
 Graph = Annotated[GraphClient, Depends(get_graph)]
-AnyRole = Annotated[User, Depends(require_roles("analyst", "admin"))]
+AnyRole = Annotated[User, Depends(require_roles("analyst", "admin", "viewer"))]
 Analyst = Annotated[User, Depends(require_roles("analyst"))]
 Uetr = Annotated[str, Path(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._:-]+$")]
 
@@ -70,8 +71,16 @@ async def _payment_or_404(graph: GraphClient, uetr: str) -> dict:
 
 @router.post("/auth/login", response_model=LoginOut)
 @limiter.limit(login_limit)
-async def login(request: Request, body: LoginIn) -> LoginOut:
-    token, role, ttl = auth.login(body.username, body.password)
+async def login(request: Request, body: LoginIn, graph: Graph) -> LoginOut:
+    token, role, ttl = await login_any(graph, body.username, body.password)
+    return LoginOut(token=token, role=role, expiresIn=ttl)
+
+
+@router.post("/auth/register", response_model=LoginOut, status_code=201)
+@limiter.limit(login_limit)
+async def register(request: Request, body: RegisterIn, graph: Graph) -> LoginOut:
+    """Create a read-only viewer account and sign it in. Viewers cannot release or reject."""
+    token, role, ttl = await register_user(graph, body.username, body.password)
     return LoginOut(token=token, role=role, expiresIn=ttl)
 
 
