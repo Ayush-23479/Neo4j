@@ -31,3 +31,11 @@ export interface PaymentSummary {
 export interface LineageOut { payment: PaymentSummary; timeline: TimelineEvent[]; findings: FindingView[]; decision: DecisionView | null }
 export interface QueueItem { uetr: string; amount: string | null; currency: string | null; createdAt: string | null; explanation: string | null }
 export interface PartyView { id: string; name: string; kind: string; dobYear: number | null; country: string | null; city: string | null; trustScore: number | null; phones: string[] }
+
+export interface StatsOut { held: number; autoCleared: number; released: number; rejected: number; pending: number; total: number }
+export interface PaymentListItem { uetr: string; amount: string | null; currency: string | null; status: string | null; createdAt: string | null }
+export interface PaymentList { items: PaymentListItem[]; nextOffset: number | null }
+export interface HealthOut { status: string; graph: string }
+export interface ChainOut { ok: boolean; checked: number; brokenAtId: string | null }
+export interface IngestResult { id: string; created: boolean; duplicate: boolean }
+export type IngestKind = "payment" | "ledger-entry" | "paypal-event" | "bank-message" | "bank-message-xml";

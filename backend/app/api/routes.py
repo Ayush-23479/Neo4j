@@ -15,11 +15,14 @@ from app.api.models import (
     LoginOut,
     LookupOut,
     PartyView,
+    PaymentList,
+    PaymentListItem,
     PaymentSummary,
     QueueItem,
     RegisterIn,
     ReviewIn,
     ReviewOut,
+    StatsOut,
     TimelineEvent,
 )
 from app.audit.chain import record_review
@@ -84,6 +87,56 @@ async def register(request: Request, body: RegisterIn, graph: Graph) -> LoginOut
     return LoginOut(token=token, role=role, expiresIn=ttl)
 
 
+_STATUSES = ("HELD", "AUTO_CLEARED", "RELEASED", "REJECTED", "PENDING")
+
+
+@router.get("/stats", response_model=StatsOut)
+async def stats(_: AnyRole, graph: Graph) -> StatsOut:
+    """Payment counts per status, for the dashboard."""
+    rows = await graph.run_named("count_payments_by_status", {})
+    counts = {row["status"]: int(row["n"]) for row in rows}
+    return StatsOut(
+        held=counts.get("HELD", 0),
+        autoCleared=counts.get("AUTO_CLEARED", 0),
+        released=counts.get("RELEASED", 0),
+        rejected=counts.get("REJECTED", 0),
+        pending=counts.get("PENDING", 0),
+        total=sum(counts.values()),
+    )
+
+
+@router.get("/payments", response_model=PaymentList)
+async def list_payments(
+    _: AnyRole,
+    graph: Graph,
+    status: Annotated[str | None, Query(pattern=r"^[A-Z_]{1,16}$")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+) -> PaymentList:
+    """Newest payments first. Ask for one more row than `limit` to know if there is a next page."""
+    if status is not None and status not in _STATUSES:
+        raise ApiError(422, "invalid_status", "Unknown status.")
+    params = {"limit": limit + 1, "offset": offset}
+    if status:
+        rows = await graph.run_named("list_payments_by_status", {**params, "status": status})
+    else:
+        rows = await graph.run_named("list_payments", params)
+    page = rows[:limit]
+    return PaymentList(
+        items=[
+            PaymentListItem(
+                uetr=r["uetr"],
+                amount=None if r["amount"] is None else str(r["amount"]),
+                currency=r["currency"],
+                status=r["status"],
+                createdAt=r["createdAt"],
+            )
+            for r in page
+        ],
+        nextOffset=offset + limit if len(rows) > limit else None,
+    )
+
+
 @router.get("/payments/lookup", response_model=LookupOut)
 async def lookup(
     _: AnyRole,
@@ -107,6 +160,19 @@ async def screen(request: Request, uetr: Uetr, _: AnyRole, graph: Graph) -> Deci
     decision = await screen_payment(graph, uetr)
     await run_detectors(graph, uetr)
     return decision_view(decision)
+
+
+@router.post("/payments/{uetr}/detect", response_model=list[FindingView])
+@limiter.limit(screen_limit)
+async def detect(request: Request, uetr: Uetr, _: Analyst, graph: Graph) -> list[FindingView]:
+    """Run the lineage detectors again (analysts only). Findings are saved once per kind."""
+    await _payment_or_404(graph, uetr)
+    await run_detectors(graph, uetr)
+    rows = await graph.run_named("list_findings", {"uetr": uetr})
+    return [
+        FindingView(id=f["id"], kind=f["kind"], detail=f["detail"], createdAt=f["createdAt"])
+        for f in rows
+    ]
 
 
 @router.get("/payments/{uetr}/lineage", response_model=LineageOut)

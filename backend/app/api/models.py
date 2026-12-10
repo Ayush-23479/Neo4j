@@ -1,3 +1,8 @@
+"""Task 15: the response shapes. The frontend and the OpenAPI docs (/docs) are built from these.
+
+No answer carries a full birth date or a street address: addresses and phone numbers on a
+path are shown as "Address" and "Phone" only.
+"""
 from __future__ import annotations
 
 from typing import Literal
@@ -98,6 +103,28 @@ class QueueItem(BaseModel):
     currency: str | None = None
     createdAt: str | None = None  # noqa: N815
     explanation: str | None = None
+
+
+class PaymentListItem(BaseModel):
+    uetr: str
+    amount: str | None = None
+    currency: str | None = None
+    status: str | None = None
+    createdAt: str | None = None  # noqa: N815
+
+
+class PaymentList(BaseModel):
+    items: list[PaymentListItem]
+    nextOffset: int | None = None  # noqa: N815  None means the last page
+
+
+class StatsOut(BaseModel):
+    held: int
+    autoCleared: int  # noqa: N815
+    released: int
+    rejected: int
+    pending: int
+    total: int
 
 
 class ReviewIn(BaseModel):

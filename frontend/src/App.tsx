@@ -1,57 +1,63 @@
-import { useEffect, useState } from "react";
-import { MOCK_MODE, setToken, setUnauthorizedHandler } from "./api/client";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppShell from "./components/AppShell";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { MOCK_MODE } from "./api/client";
+import Activity from "./pages/Activity";
+import Help from "./pages/Help";
+import Home from "./pages/Home";
+import Ingest from "./pages/Ingest";
+import Integrity from "./pages/Integrity";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Payment from "./pages/Payment";
+import NotFound from "./pages/NotFound";
+import Parties from "./pages/Parties";
+import PaymentPage from "./pages/PaymentPage";
 import Queue from "./pages/Queue";
-import Search from "./pages/Search";
+import Register from "./pages/Register";
+import Scenarios from "./pages/Scenarios";
+import { useSession } from "./session";
 import type { Role } from "./types";
 
-type View = { name: "queue" } | { name: "payment"; uetr: string };
+/** Signed-in pages only; everyone else goes to the sign-in page. */
+export function RequireAuth() {
+  const { role } = useSession();
+  const where = useLocation();
+  if (!role) return <Navigate to="/signin" replace state={{ from: where.pathname }} />;
+  return <AppShell />;
+}
+
+export function RequireRole({ roles, children }: { roles: Role[]; children: JSX.Element }) {
+  const { role } = useSession();
+  if (!role || !roles.includes(role)) return <Navigate to="/app" replace />;
+  return children;
+}
 
 export default function App() {
-  const [role, setRole] = useState<Role | null>(null);
-  const [view, setView] = useState<View>({ name: "queue" });
-  const [authPage, setAuthPage] = useState<"login" | "register">("login");
-
-  function logout() {
-    setToken(null);
-    setRole(null);
-    setView({ name: "queue" });
-  }
-
-  useEffect(() => { setUnauthorizedHandler(logout); }, []);
-
+  const { role } = useSession();
   return (
-    <>
+    <ErrorBoundary>
       <a href="#main" className="skip">Skip to content</a>
-      <header className="top">
-        <h1><span className="logo" aria-hidden="true" />Explainable Payment Holds</h1>
-      </header>
       {MOCK_MODE && <p className="banner" role="status">Mock mode: built-in synthetic data, no backend.</p>}
-      <main id="main">
-        {!role ? (
-          authPage === "login" ? (
-            <Login onLogin={setRole} onSwitch={() => setAuthPage("register")} />
-          ) : (
-            <Register onRegistered={setRole} onSwitch={() => setAuthPage("login")} />
-          )
-        ) : (
-          <AppShell role={role} active={view.name} onQueue={() => setView({ name: "queue" })} onLogout={logout}>
-            {role === "viewer" && (
-              <p className="banner" role="status">Read-only account: you can search and read, but only analysts can release or reject.</p>
-            )}
-            <Search onFound={(uetr) => setView({ name: "payment", uetr })} />
-            {view.name === "queue" ? (
-              <Queue onOpen={(uetr) => setView({ name: "payment", uetr })} />
-            ) : (
-              <Payment key={view.uetr} uetr={view.uetr} role={role} />
-            )}
-          </AppShell>
-        )}
-      </main>
-      <footer>All data is synthetic. PayPal is sandbox only.</footer>
-    </>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/signin" element={role ? <Navigate to="/app" replace /> : <Login />} />
+        <Route path="/register" element={role ? <Navigate to="/app" replace /> : <Register />} />
+        <Route path="/app" element={<RequireAuth />}>
+          <Route index element={<Home />} />
+          <Route path="queue" element={<Queue />} />
+          <Route path="payments/:uetr" element={<PaymentPage />} />
+          <Route path="activity" element={<Activity />} />
+          <Route path="integrity" element={<Integrity />} />
+          <Route path="scenarios" element={<Scenarios />} />
+          <Route path="parties" element={<Parties />} />
+          <Route path="parties/:id" element={<Parties />} />
+          <Route path="ingest" element={<RequireRole roles={["analyst", "admin"]}><Ingest /></RequireRole>} />
+          <Route path="help" element={<Help />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <noscript>This app needs JavaScript.</noscript>
+    </ErrorBoundary>
   );
 }

@@ -1,5 +1,6 @@
 import type { Api } from "./client";
-import type { DecisionView, LineageOut, QueueItem, Role } from "../types";
+import type { DecisionView, FindingView, LineageOut, PaymentListItem, QueueItem, Role } from "../types";
+import { SCENARIOS } from "../lib/scenarios";
 
 // Synthetic data only. Same shapes as the backend (backend/app/api/models.py).
 export const MOCK_HIDDEN = "c60fb252-4df7-42ae-a267-e12b65e5f13f";
@@ -78,6 +79,37 @@ const state: Record<string, LineageOut> = {
   },
 };
 
+const NOW = "2026-11-20T10:00:00Z";
+
+// The other planted cases, in the same shapes. Synthetic data only.
+for (const sc of SCENARIOS) {
+  if (state[sc.uetr]) continue;
+  const held = sc.expected === "HELD";
+  const base = held ? hiddenDecision : clearDecision;
+  const decision: DecisionView = {
+    ...base,
+    id: `DEC-${sc.uetr}`,
+    explanation: held
+      ? `Held: ${sc.story}`
+      : `Cleared: ${sc.story} ${sc.hops === 0 ? "0 hops to a sanctioned entity." : ""}`.trim(),
+    reasonCodes: held ? ["PATH_3_HOPS"] : sc.signal ? [sc.signal] : [],
+    score: held ? 50 : sc.signal ? 15 : 0,
+    paths: held ? base.paths : [],
+    hopsToSanctioned: held ? 3 : null,
+  };
+  state[sc.uetr] = {
+    payment: {
+      uetr: sc.uetr, amount: "250.00", currency: "EUR", status: held ? "HELD" : "AUTO_CLEARED",
+      payerName: "Synthetic payer", payerCity: "Lisbon", createdAt: NOW,
+    },
+    timeline: [
+      { ts: "2026-11-20T10:00:00Z", source: "paypal", label: "PayPal sandbox payment created", recordId: `PP-${sc.id}`, lowConfidence: false },
+    ],
+    findings: sc.findings.map((kind) => ({ id: `FND-${kind}-${sc.uetr}`, kind, detail: sc.story, createdAt: NOW })),
+    decision,
+  };
+}
+
 const delay = () => new Promise((r) => setTimeout(r, 120));
 
 function need(uetr: string): LineageOut {
@@ -88,6 +120,14 @@ function need(uetr: string): LineageOut {
 
 let role: Role | null = null;
 const registered = new Map<string, string>(); // mock accounts live in memory only
+
+function listAll(): PaymentListItem[] {
+  const own: PaymentListItem[] = Object.values(state).map((l) => ({
+    uetr: l.payment.uetr, amount: l.payment.amount, currency: l.payment.currency,
+    status: l.payment.status, createdAt: l.payment.createdAt,
+  }));
+  return own.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+}
 
 export const mockApi: Api = {
   async login(username, password) {
@@ -116,13 +156,21 @@ export const mockApi: Api = {
   async lookup(q) {
     await delay();
     const key = q.trim().toLowerCase();
-    if (key === "hidden" || key === MOCK_HIDDEN) return { uetr: MOCK_HIDDEN };
-    if (key === "clear" || key === MOCK_CLEAR) return { uetr: MOCK_CLEAR };
+    if (key === "hidden") return { uetr: MOCK_HIDDEN };
+    if (key === "clear") return { uetr: MOCK_CLEAR };
+    const hit = SCENARIOS.find((s) => s.uetr === key || s.id.toLowerCase() === key) ?? null;
+    if (hit) return { uetr: hit.uetr };
+    if (state[q.trim()]) return { uetr: q.trim() };
     throw new Error("No payment found for that id.");
   },
   async screen(uetr) {
     await delay();
     return need(uetr).decision as DecisionView;
+  },
+  async detect(uetr) {
+    await delay();
+    if (role !== "analyst") throw new Error("Your role may not do this.");
+    return structuredClone(need(uetr).findings) as FindingView[];
   },
   async lineage(uetr) {
     await delay();
@@ -136,6 +184,20 @@ export const mockApi: Api = {
         uetr: l.payment.uetr, amount: l.payment.amount, currency: l.payment.currency,
         createdAt: l.payment.createdAt, explanation: l.decision?.explanation ?? null,
       }));
+  },
+  async stats() {
+    await delay();
+    const all = listAll();
+    const n = (s: string) => all.filter((p) => p.status === s).length;
+    return {
+      held: n("HELD"), autoCleared: n("AUTO_CLEARED"), released: n("RELEASED"),
+      rejected: n("REJECTED"), pending: n("PENDING"), total: all.length,
+    };
+  },
+  async payments({ status, limit = 25, offset = 0 }) {
+    await delay();
+    const all = listAll().filter((p) => !status || p.status === status);
+    return { items: all.slice(offset, offset + limit), nextOffset: all.length > offset + limit ? offset + limit : null };
   },
   async review(uetr, action) {
     await delay();
@@ -151,6 +213,34 @@ export const mockApi: Api = {
   },
   async verify() {
     await delay();
-    return { ok: true, checked: 2, brokenAtId: null };
+    return { ok: true, checked: Object.keys(state).length, brokenAtId: null };
+  },
+  async auditVerify() {
+    await delay();
+    return { ok: true, checked: 0, brokenAtId: null };
+  },
+  async health() {
+    await delay();
+    return { status: "ok", graph: "ok" };
+  },
+  async ingest(kind, body, key) {
+    await delay();
+    if (role !== "analyst" && role !== "admin") throw new Error("Your role may not do this.");
+    if (kind !== "bank-message-xml") {
+      try { JSON.parse(body); } catch { throw new Error("The body is not valid JSON."); }
+    }
+    if (kind === "payment") {
+      const p = JSON.parse(body) as { uetr?: string; amount?: string | number; currency?: string };
+      if (p.uetr && !state[p.uetr]) {
+        state[p.uetr] = {
+          payment: {
+            uetr: p.uetr, amount: String(p.amount ?? ""), currency: p.currency ?? null, status: "PENDING",
+            payerName: null, payerCity: null, createdAt: new Date().toISOString(),
+          },
+          timeline: [], findings: [], decision: null,
+        };
+      }
+    }
+    return { id: key, created: true, duplicate: false };
   },
 };

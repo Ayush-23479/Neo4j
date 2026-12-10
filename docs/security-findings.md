@@ -38,3 +38,10 @@ Fill these in from the last green CI run. Do not write "clean" unless the run sa
 | CodeQL | | |
 | Trivy (files, images) | | |
 | OWASP ZAP baseline | | |
+## Accepted trade-offs added with the GlassRail UI
+
+- **Sandbox ingest route for the UI** (`/api/sandbox/ingest/*` in `frontend/nginx.conf`): POST only, rate limited, bodies up to 300 KB, proxied to `/ingest/*`. The backend still decides: outside `DEMO_MODE=local` only an admin token may ingest, and the PayPal webhook keeps its signature check. `/api/ingest/*` stays blocked from outside. Accepted because the data is synthetic and the route is not usable without a valid token.
+- **New read routes** `GET /stats` and `GET /payments` are open to analyst, admin and viewer (counts and masked list fields only, no personal data). Covered by `test_stats_list_detect.py` and the route auth walk.
+- **New write route** `POST /payments/{uetr}/detect` is analyst only and rate limited. Findings are written once per kind (idempotent).
+- **Score table in the UI** is a copy of the starting values in `scoring.py`. The server score is the one that counts; the UI says so when they differ.
+- **Hash chain model** on the Integrity page is client-side and synthetic. It never reads or writes the server.

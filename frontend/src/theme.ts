@@ -1,20 +1,38 @@
 import { createTheme } from "@mui/material/styles";
 
-// Look and feel inspired by Material Dashboard (MIT licensed, Creative Tim): soft grey page,
-// dark sidebar, blue gradient accents. System fonts only: the CSP allows no external fonts.
+// GlassRail look: soft grey page, white cards, black pill buttons, rail-blue accents.
+// Layout ideas follow modern payment dashboards; the brand, colours and logo are our own.
+export const INK = "#0B1220";
+export const RAIL = "#1A73E8";
+export const ICE = "#E8F1FC";
+export const GREY = "#F0F2F5";
 export const GRADIENT_INFO = "linear-gradient(195deg, #49a3f1, #1a73e8)";
 export const GRADIENT_DARK = "linear-gradient(195deg, #42424a, #191919)";
 
-export const theme = createTheme({
-  palette: {
-    primary: { main: "#1a73e8" },
-    error: { main: "#b91c1c" },
-    background: { default: "#f0f2f5" },
-    text: { primary: "#344767", secondary: "#475569" },
-  },
-  shape: { borderRadius: 12 },
-  typography: {
-    fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-    button: { textTransform: "none", fontWeight: 600 },
-  },
-});
+export type Mode = "light" | "dark";
+
+export function makeTheme(mode: Mode) {
+  const dark = mode === "dark";
+  return createTheme({
+    palette: {
+      mode,
+      primary: { main: dark ? "#7DB3FF" : RAIL },
+      error: { main: dark ? "#F87171" : "#B91C1C" },
+      warning: { main: dark ? "#FBBF24" : "#B45309" },
+      success: { main: dark ? "#4ADE80" : "#15803D" },
+      background: { default: dark ? "#0B1220" : GREY, paper: dark ? "#111B2E" : "#FFFFFF" },
+      text: { primary: dark ? "#E5EDF9" : INK, secondary: dark ? "#A8B5CB" : "#475569" },
+    },
+    shape: { borderRadius: 16 },
+    typography: {
+      fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      button: { textTransform: "none", fontWeight: 700 },
+      h1: { fontWeight: 800 }, h2: { fontWeight: 800 }, h3: { fontWeight: 700 },
+    },
+    components: {
+      MuiButton: { styleOverrides: { root: { borderRadius: 999, paddingInline: 20 } } },
+      MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+      MuiCard: { defaultProps: { variant: "outlined" } },
+    },
+  });
+}
