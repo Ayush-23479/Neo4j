@@ -96,7 +96,7 @@ export default function AppShell() {
           </Alert>
         )}
         <Box component="main" id="main" sx={{ px: { xs: 2, md: 4 }, py: 3, maxWidth: 1100 }}>
-          <Outlet />
+          <div key={pathname} className="page-fade"><Outlet /></div>
         </Box>
       </Box>
     </Box>

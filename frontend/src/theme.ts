@@ -30,7 +30,8 @@ export function makeTheme(mode: Mode) {
       h1: { fontWeight: 800 }, h2: { fontWeight: 800 }, h3: { fontWeight: 700 },
     },
     components: {
-      MuiButton: { styleOverrides: { root: { borderRadius: 999, paddingInline: 20 } } },
+      MuiButton: { styleOverrides: { root: { borderRadius: 999, paddingInline: 20, transition: "background-color .2s ease, box-shadow .2s ease, transform .15s ease", "&:active": { transform: "scale(.97)" } } } },
+      MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, transition: "box-shadow .2s ease", "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(26,115,232,.18)" } } } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
       MuiCard: { defaultProps: { variant: "outlined" } },
     },

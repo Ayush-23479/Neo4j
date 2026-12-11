@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
@@ -11,20 +12,29 @@ import { useSession } from "../session";
 const PILL = { bgcolor: "#0B1220", color: "#fff", "&:hover": { bgcolor: "#1f2a44" } } as const;
 
 const ROLES = {
-  analyst: { title: "Analyst", text: "Review the queue, read the evidence path and release or reject a held payment. Every review goes to the audit trail." },
-  viewer: { title: "Viewer", text: "Register in seconds. Search, read the explanation and verify the logs. Viewers cannot release or reject." },
+  analyst: {
+    title: "Analyst",
+    text: "Review the queue, read the evidence path and release or reject a held payment. Every review goes to the audit trail.",
+    can: ["Review queue", "Release or reject", "Re-run detectors", "Verify logs"],
+  },
+  viewer: {
+    title: "Viewer",
+    text: "Register in seconds. Search, read the explanation and verify the logs. Viewers cannot release or reject.",
+    can: ["Search payments", "Read the evidence path", "Verify logs", "Try demo scenarios"],
+  },
 } as const;
 
 /** A tiny original illustration of an evidence path (payee, phone, company, address, sanctioned entity). */
 function PathArt() {
   const nodes = [["Payee", "#1A73E8"], ["Phone", "#64748B"], ["Company", "#0F766E"], ["Address", "#64748B"], ["Sanctioned", "#B91C1C"]];
   return (
-    <svg viewBox="0 0 560 120" role="img" aria-label="Example path: payee, phone, company, address, sanctioned entity" style={{ width: "100%", height: "auto" }}>
-      <line x1="40" y1="50" x2="520" y2="50" stroke="#B91C1C" strokeWidth="3" strokeDasharray="6 5" />
+    <svg viewBox="0 0 600 130" role="img" aria-label="Example path: payee, phone, company, address, sanctioned entity" style={{ width: "100%", height: "auto", display: "block" }}>
+      <line x1="60" y1="46" x2="540" y2="46" stroke="#B91C1C" strokeWidth="3" strokeDasharray="7 6" strokeLinecap="round" opacity=".85" />
       {nodes.map(([label, color], i) => (
-        <g key={label} transform={`translate(${40 + i * 120} 50)`}>
+        <g key={label} transform={`translate(${60 + i * 120} 46)`}>
+          <circle r="26" fill={color} opacity=".14" />
           <circle r="16" fill={color} stroke="#fff" strokeWidth="3" />
-          <text y="42" textAnchor="middle" fontSize="13" fill="currentColor">{label}</text>
+          <text y="54" textAnchor="middle" fontSize="15" fontWeight="600" fill="currentColor">{label}</text>
         </g>
       ))}
     </svg>
@@ -69,10 +79,19 @@ export default function Landing() {
           <Button component={RouterLink} to={role ? "/app" : "/register"} variant="contained" size="large" sx={PILL}>
             {role ? "Open the app" : "Get started"}
           </Button>
-          <Box sx={{ maxWidth: 640, mx: "auto", mt: 6, p: 3, bgcolor: "#fff", borderRadius: 6, textAlign: "left" }}>
-            <Typography variant="h6" component="h2">{ROLES[who].title}</Typography>
+          <Box key={who} className="page-fade" sx={{ maxWidth: 720, mx: "auto", mt: 6, p: { xs: 2.5, md: 4 }, bgcolor: "background.paper", color: "text.primary", borderRadius: "24px", textAlign: "left", boxShadow: "0 8px 30px rgba(11,18,32,.10)" }}>
+            <Typography variant="overline" sx={{ color: "primary.main", fontWeight: 800, letterSpacing: ".08em" }}>What this role can do</Typography>
+            <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>{ROLES[who].title}</Typography>
             <Typography color="text.secondary" sx={{ mb: 2 }}>{ROLES[who].text}</Typography>
-            <PathArt />
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 3 }}>
+              {ROLES[who].can.map((c) => <Chip key={c} size="small" label={c} sx={{ bgcolor: "#E8F1FC", color: "#0B1220", fontWeight: 600 }} />)}
+            </Box>
+            <Box sx={{ bgcolor: "#F7F9FC", borderRadius: "16px", p: { xs: 1.5, md: 2.5 }, color: "#0B1220" }}>
+              <PathArt />
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", textAlign: "center", mt: 1 }}>
+                Example evidence path: a payee linked to a sanctioned entity in 4 hops.
+              </Typography>
+            </Box>
           </Box>
         </Box>
 
