@@ -11,7 +11,7 @@ jobs:
     name: Trivy (dependencies, config, secrets)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
@@ -25,7 +25,7 @@ jobs:
     name: Trivy (container images)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t cg-backend:ci backend
       - run: docker build -t cg-frontend:ci frontend
       - uses: aquasecurity/trivy-action@v0.36.0
@@ -61,7 +61,7 @@ jobs:
     name: OWASP ZAP baseline
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cp .env.example .env && mkdir -p data && chmod -R a+rwX data
       - run: docker compose up -d --build --wait
       - uses: zaproxy/action-baseline@v0.14.0
