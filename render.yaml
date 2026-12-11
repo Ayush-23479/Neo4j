@@ -39,12 +39,6 @@ services:
         value: 5/minute
       - key: SCREEN_RATE_LIMIT
         value: 30/minute
-      # Exposes this service's public hostname so the frontend can reference it.
-      - key: PUBLIC_HOST
-        fromService:
-          name: glassrail-api
-          type: web
-          envVarKey: RENDER_EXTERNAL_HOSTNAME
 
   - type: web
     name: glassrail
@@ -56,9 +50,8 @@ services:
     envVars:
       - key: PORT
         value: "8080"
-      # e.g. glassrail-api.onrender.com (no https://, no slash)
+      # The backend's public hostname (no https://, no slash). Render can't chain a reference to
+      # another service's RENDER_EXTERNAL_HOSTNAME, so it is set here. If Render gives the backend
+      # a different URL (name taken), change this value in the glassrail service and redeploy.
       - key: BACKEND_HOST
-        fromService:
-          name: glassrail-api
-          type: web
-          envVarKey: PUBLIC_HOST
+        value: glassrail-api.onrender.com

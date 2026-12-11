@@ -25,14 +25,13 @@ public HTTPS address, because free web services can't receive private-network tr
 6. Open the `glassrail` service and click its URL (for example `https://glassrail.onrender.com`).
    Sign in as `analyst` with the password from step 4.
 
-Render adds a suffix to a service's URL if the name is taken. The frontend picks up the
-backend's real hostname through `BACKEND_HOST`, so that still works.
+The frontend finds the backend through `BACKEND_HOST`, set in `render.yaml` to`nglassrail-api.onrender.com`. Render can't chain a reference to another service's hostname, so`nthe value is fixed. If Render gives the backend a different URL because the name is taken,`nchange `BACKEND_HOST` on the `glassrail` service to that hostname and redeploy.
 
 ## If something fails
 
 | Symptom | Fix |
 |---|---|
-| Frontend deploy fails, nginx logs mention the upstream or `BACKEND_HOST` | `BACKEND_HOST` was empty on the first sync. In `glassrail` > Environment, set `BACKEND_HOST` to the backend's hostname, for example `glassrail-api.onrender.com` (no `https://`, no slash), and redeploy. |
+| The app loads but every API call fails | `BACKEND_HOST` does not match the backend's real URL. In `glassrail` > Environment, set it to the backend's hostname (no `https://`, no slash) and redeploy. |
 | Login says "Wrong username or password" for `analyst-demo` | Expected. Demo passwords only work with `DEMO_MODE=local`. Use the passwords from step 4. |
 | First page load takes about a minute | Free services spin down after 15 idle minutes. Both services wake on the next request. |
 | The backend logs `JWT_SECRET must be at least 32 characters` | Set a longer `JWT_SECRET` on `glassrail-api`. The generated value is long enough. |
