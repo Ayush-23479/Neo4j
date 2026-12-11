@@ -86,6 +86,7 @@ Sign-in tokens (JWT, HS256, 15 minutes by default) live in browser memory only. 
 | `GET /health` | public | Liveness. |
 | `GET /stats` | signed in | Counts by status. |
 | `GET /payments`, `GET /payments/lookup` | signed in | List with paging, find by UETR or any record id. |
+| `GET /graph/neighborhood` | signed in | Masked nodes and links around one party (1 to 3 hops, 60 nodes). Powers the Graph explorer and the mule-ring graph. |
 | `GET /payments/{uetr}/decision`, `/lineage` | signed in | Reason and path, timeline and findings. |
 | `POST /payments/{uetr}/screen` | signed in | Screen a payment. |
 | `POST /payments/{uetr}/detect` | analyst | Re-run the detectors. |

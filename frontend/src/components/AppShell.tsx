@@ -25,6 +25,7 @@ const ITEMS: Item[] = [
   { to: "/app/activity", label: "Activity", icon: "activity" },
   { to: "/app/integrity", label: "Integrity", icon: "shield" },
   { to: "/app/parties", label: "Parties", icon: "users" },
+  { to: "/app/graph", label: "Graph", icon: "graph" },
   { to: "/app/scenarios", label: "Demo scenarios", icon: "flask" },
   { to: "/app/ingest", label: "Sandbox ingest", icon: "upload", roles: ["analyst", "admin"] },
   { to: "/app/help", label: "Help", icon: "help" },

@@ -1,6 +1,6 @@
 import type {
   ChainOut, DecisionView, FindingView, HealthOut, IngestKind, IngestResult, LineageOut, LoginOut,
-  PartyView, PaymentList, QueueItem, StatsOut,
+  NeighborhoodOut, PartyView, PaymentList, QueueItem, StatsOut,
 } from "../types";
 import { mockApi } from "./mock";
 
@@ -31,6 +31,7 @@ export interface Api {
   payments(opts: { status?: string; limit?: number; offset?: number }): Promise<PaymentList>;
   review(uetr: string, action: "release" | "reject"): Promise<{ uetr: string; status: string }>;
   party(id: string): Promise<PartyView>;
+  neighborhood(id: string, hops: number, side?: "payer" | "payee"): Promise<NeighborhoodOut>;
   verify(): Promise<ChainOut>;
   auditVerify(): Promise<ChainOut>;
   health(): Promise<HealthOut>;
@@ -88,6 +89,8 @@ const realApi: Api = {
   review: (uetr, action) =>
     request<{ uetr: string; status: string }>("POST", `/payments/${enc(uetr)}/review`, { action }),
   party: (id) => request<PartyView>("GET", `/parties/${enc(id)}`),
+  neighborhood: (id, hops, side = "payer") =>
+    request<NeighborhoodOut>("GET", `/graph/neighborhood?id=${enc(id)}&hops=${hops}&side=${side}`),
   verify: () => request<ChainOut>("GET", "/decisions/verify"),
   auditVerify: () => request<ChainOut>("GET", "/audit/verify"),
   health: () => request<HealthOut>("GET", "/health"),

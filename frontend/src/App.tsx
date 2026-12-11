@@ -3,6 +3,7 @@ import AppShell from "./components/AppShell";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { MOCK_MODE } from "./api/client";
 import Activity from "./pages/Activity";
+import GraphExplorer from "./pages/GraphExplorer";
 import Help from "./pages/Help";
 import Home from "./pages/Home";
 import Ingest from "./pages/Ingest";
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="activity" element={<Activity />} />
           <Route path="integrity" element={<Integrity />} />
           <Route path="scenarios" element={<Scenarios />} />
+          <Route path="graph" element={<GraphExplorer />} />
           <Route path="parties" element={<Parties />} />
           <Route path="parties/:id" element={<Parties />} />
           <Route path="ingest" element={<RequireRole roles={["analyst", "admin"]}><Ingest /></RequireRole>} />

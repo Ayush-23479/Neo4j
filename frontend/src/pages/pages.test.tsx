@@ -109,3 +109,53 @@ describe("ingest checks", () => {
     expect(checkBody(xml, "<Document/>")).toBeNull();
   });
 });
+
+describe("graph explorer page", () => {
+  async function stubGraph() {
+    const { mockApi } = await import("../api/mock");
+    const graph = await mockApi.neighborhood("P-HA-001", 3);
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(
+      String(url).includes("/graph/neighborhood") ? graph
+        : { status: "ok", graph: "ok", held: 0, autoCleared: 0, released: 0, rejected: 0, pending: 0, total: 0 },
+    ), { status: 200 })));
+  }
+
+  it("opens from the menu, shows an empty state, then lists the connections as text", async () => {
+    await stubGraph();
+    renderApp("/app", "viewer");
+    await userEvent.click((await screen.findAllByRole("link", { name: /^graph$/i }))[0]);
+    expect(await screen.findByRole("heading", { name: /see how parties are connected/i })).toBeInTheDocument();
+    expect(screen.getByText(/pick an example above/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByText(/hidden address link/i));
+    const list = await screen.findByRole("list", { name: /connections/i }, { timeout: 4000 });
+    expect(list.textContent).toMatch(/Northwind Export/);
+    expect(list.textContent).toMatch(/on a path to a sanctioned entity/i);
+    vi.unstubAllGlobals();
+  });
+
+  it("filters the list when a link type is switched off", async () => {
+    await stubGraph();
+    renderApp("/app", "analyst");
+    await userEvent.click((await screen.findAllByRole("link", { name: /^graph$/i }))[0]);
+    await userEvent.click(await screen.findByText(/hidden address link/i));
+    const box = await screen.findByRole("checkbox", { name: /ownership/i }, { timeout: 4000 });
+    await userEvent.click(box);
+    await waitFor(() => {
+      const list = screen.getByRole("list", { name: /connections/i });
+      expect(list.textContent).not.toMatch(/Northwind Export/);
+    });
+    vi.unstubAllGlobals();
+  });
+
+  it("shows the server's error for an unknown id", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => String(url).includes("/graph/")
+      ? new Response(JSON.stringify({ message: "No such party or payment." }), { status: 404 })
+      : new Response(JSON.stringify({ status: "ok", graph: "ok", held: 0, autoCleared: 0, released: 0, rejected: 0, pending: 0, total: 0 }), { status: 200 })));
+    renderApp("/app", "viewer");
+    await userEvent.click((await screen.findAllByRole("link", { name: /^graph$/i }))[0]);
+    await userEvent.type(await screen.findByLabelText(/party id or payment id/i), "NOPE-1");
+    await userEvent.click(screen.getByRole("button", { name: /explore/i }));
+    expect(await screen.findByText(/no such party or payment/i)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+});
