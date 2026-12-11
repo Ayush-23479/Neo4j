@@ -53,7 +53,7 @@ mismatched.
 | **Problem** | A similar name causes a false alarm. A clean name behind a shared address or phone slips through. A held payment has no visible reason. Nobody can see where the money is. |
 | **Task** | Build a payment screening and tracking layer on one Relate graph that holds only with proof, clears false alarms, and tracks every payment across PayPal, bank and ledger records. |
 | **Actions** | Name check plus a three-hop graph walk, a transparent score, an analyst review queue, template-built plain-English reasons, UETR matching, four lineage detectors, and two hash chains for decisions and reviews. |
-| **Results** | Ten planted cases pass through the real API on a fresh graph, and a full suite of 237 tests passed in the last `make report` run (golden, hostile-input, tamper and idempotency tests included). Timings are our own, single run, one machine: see [`docs/test-report.md`](./docs/test-report.md). This is test evidence on synthetic data, not production evidence. |
+| **Results** | Ten planted cases pass through the real API on a fresh graph, and the full backend suite (257 tests) and 42 frontend tests passed in the latest run (golden, hostile-input, tamper and idempotency tests included). Timings are our own, single run, one machine: see [`docs/test-report.md`](./docs/test-report.md). This is test evidence on synthetic data, not production evidence. |
 
 ---
 
@@ -64,6 +64,9 @@ mismatched.
 | Source code | [github.com/alwaysalearner1234/corridorguardai](https://github.com/alwaysalearner1234/corridorguardai) |
 | Video walkthrough | _Add the published demo video URL_ |
 | Hackathon | [Relate by Neo4j](https://neo4j.com/labs/genai-ecosystem/relate/) |
+| Relate (the database) | [relatedb.ai](https://relatedb.ai/) |
+| Architecture | [`docs/architecture.md`](./docs/architecture.md) |
+| Demo script | [`docs/demo-script.md`](./docs/demo-script.md) |
 | Test report | [`docs/test-report.md`](./docs/test-report.md) |
 | Planted cases | [`docs/planted-cases.md`](./docs/planted-cases.md) |
 
@@ -74,11 +77,15 @@ cp .env.example .env
 make demo
 ```
 
-1. Open http://localhost:3000 and sign in as `analyst` / `analyst-demo` (local demo mode, synthetic users).
-2. `make demo` prints three payment ids. Paste the **FALSE_ALARM** id into the search box: cleared, 0 hops.
-3. Search **HIDDEN_ADDRESS**: held. Open the red path and read the plain-English reason. Open the review queue and release it.
-4. Search **STUCK**: the timeline shows the instruction was sent and nothing followed.
-5. Run `make tamper`: it edits one stored decision on a temporary copy, and the chain check fails and names the record.
+**No API keys are needed.** The project uses no LLM and no paid service. PayPal runs in sandbox or replay mode with placeholder values.
+
+1. Open http://localhost:3000 and sign in as `analyst` / `analyst-demo` (local demo mode, synthetic users). Or choose **Sign up** to make a read-only viewer.
+2. Open **Demo scenarios**. It lists the ten planted cases with one click each (or paste an id from `make demo` into the search box).
+3. **FALSE_ALARM**: cleared, 0 hops.
+4. **HIDDEN_ADDRESS**: held. Open the **Why held** tab to see the red path, the plain-English reason and the score. As analyst, open the **Review queue** and release it.
+5. **STUCK**: the **Timeline** and **Findings** tabs show the instruction was sent and nothing followed. Analysts can click **Re-run detectors**.
+6. **Integrity** page: verify both hash chains. Then run `make tamper`: it edits one stored decision on a temporary copy, and the chain check fails and names the record.
+7. Use `admin` / `admin-demo` to open **Sandbox ingest** and add a record by hand.
 
 ---
 
@@ -128,6 +135,10 @@ flowchart LR
 | 🚨 **Four detectors** | STUCK (no reply in 30 minutes), MISSING_LEG, DUPLICATE and AMOUNT_MISMATCH, each saved as a finding with the records that prove it. |
 | 🔐 **Two hash chains** | Decisions and analyst reviews are chained by SHA-256. `GET /decisions/verify` and `GET /audit/verify` fail and name the record after an edit. |
 | 🎭 **Masked answers** | Birth year and city only. Addresses and phones on a path show as "Address" and "Phone". |
+| 🖥️ **Dashboard app** | Landing page, sign in and sign up, home with live counts, review queue, activity list, integrity page, demo scenarios, parties and help. Light and dark mode, smooth page transitions, mobile friendly. |
+| 👥 **Three roles** | `viewer` (self sign-up, read only), `analyst` (release, reject, re-run detectors) and `admin` (also the Sandbox ingest page). |
+| 🔁 **Re-run detectors** | An analyst can re-run the four detectors for one payment and see the saved findings. |
+| 📥 **Sandbox ingest** | Admins add a payment, PayPal event, bank message (JSON or XML) or ledger entry from the UI, with an idempotency key. |
 
 ---
 
@@ -226,7 +237,7 @@ npm install
 npm run dev                         # http://localhost:5173
 ```
 
-No backend? `npm run dev:mock` runs the UI on built-in synthetic data (log in as `analyst` / `analyst-demo`, then search `hidden` or `clear`). `VITE_GRAPH_VIEW=list` shows the evidence path as a list only.
+No backend? `npm run dev:mock` runs the UI on built-in synthetic data (log in as `analyst` / `analyst-demo`, then open **Demo scenarios**). `VITE_GRAPH_VIEW=list` shows the evidence path as a list only.
 
 </details>
 
@@ -268,10 +279,15 @@ Defined in `.env.example`. Names only here; values live in `.env`. All PayPal va
 
 ## API and Login
 
-Interactive docs are served at `/docs`. Log in with `POST /auth/login`. Tokens are short lived and carry the role. Every route needs a token, and only the `analyst` role can release or reject.
+Interactive docs are served at `/docs`. Log in with `POST /auth/login`, or create a read-only viewer with `POST /auth/register`. Tokens are short lived, carry the role and are kept in browser memory only. Every route needs a token except `/health` and `/auth/*`. Only the `analyst` role can release, reject or re-run detectors.
 
 | Route | Purpose |
 |---|---|
+| `POST /auth/login`, `POST /auth/register` | Sign in. Sign up as a viewer (rate limited, capped, passwords stored with bcrypt) |
+| `GET /stats` | Counts of payments by status for the home page |
+| `GET /payments?status=&limit=&offset=` | Paged list of payments, newest first |
+| `POST /payments/{uetr}/detect` | Re-run the four detectors for one payment (analyst only) |
+| `GET /parties/{id}` | Masked party profile |
 | `GET /payments/lookup?q=` | Find a payment by UETR, end-to-end id or a PayPal, bank or ledger id |
 | `POST /payments/{uetr}/screen` | Screen once (a repeat returns the first decision) and run the detectors |
 | `GET /payments/{uetr}/lineage` | Payment, timeline, findings and decision with its plain-English reason |
@@ -280,6 +296,8 @@ Interactive docs are served at `/docs`. Log in with `POST /auth/login`. Tokens a
 | `POST /payments/{uetr}/review` | `{"action": "release" \| "reject"}` (analyst only) |
 | `GET /decisions/verify` | Check the decision hash chain |
 | `GET /audit/verify` | Check the audit hash chain |
+
+Admins can also post records to `/ingest/*` (the UI uses `/api/sandbox/ingest/`). The PayPal sandbox webhook is the only ingest path open from outside.
 
 A read-only MCP server for agents is described in [`docs/mcp.md`](./docs/mcp.md). It is unverified and is not part of the demo.
 
@@ -317,7 +335,8 @@ cd ../frontend && npm run lint && npm test && npm run build
 
 | Check | Status |
 |---|---|
-| Full backend suite (`make report`, last run) | **237 of 237 passed** (golden 12, hostile 21, tamper 3, integration 2, rest unit and API) |
+| Full backend suite (latest run) | **257 of 257 passed** (golden, hostile, tamper, integration, unit and API). The checked-in `docs/test-report.md` is refreshed with `make report`. |
+| Frontend (Vitest, type check, build) | **42 tests passed**, build ok |
 | Planted cases through the real API | **10 of 10 as expected** |
 | Fresh-clone check with Docker (`scripts/fresh_clone_check.sh`, run on a Mac) | **Passed**: seeded, `/health` ok |
 | Seed into a fresh store | 3.4 s (single run, one machine) |
@@ -349,6 +368,8 @@ This is a list of measures that can be checked, not a claim that the system is s
 
 **Known limitations:**
 
+- Anyone can sign up as a read-only viewer. Accounts are stored in the graph (bcrypt), capped at 200 and rate limited. Viewers cannot change anything.
+- The content security policy allows inline styles (`style-src 'unsafe-inline'`) because the UI library injects them. Scripts stay `'self'` only. See `docs/security-findings.md`.
 - `DEMO_MODE=local` skips the ingest login so the generator and tests can load data. nginx blocks `/api/ingest/` from outside. Never use local mode on a shared host.
 - Tokens cannot be revoked before they expire (15 minute lifetime).
 - Login rate limits live in memory and reset on restart.
@@ -370,8 +391,10 @@ This is a list of measures that can be checked, not a claim that the system is s
 - [x] API, React app, evidence graph, security hardening
 - [x] Golden, hostile, tamper and idempotency tests, audit chain, one-command demo
 - [x] Fresh-clone check passed with Docker
-- [ ] Publish the demo video and add the link
-- [ ] Submit on Devpost by 10 Dec
+- [x] Dashboard UI with sign in, sign up (viewer), roles, stats, payment list, re-run detectors and sandbox ingest
+- [x] Architecture, demo script and submission checklist docs
+- [ ] Publish the demo video (2 minutes or less) and add the link
+- [ ] Submit on Devpost before 6:00 PM PST on 11 Dec 2026
 - [ ] Run one manual PayPal sandbox transaction through the webhook end to end
 - [ ] Make the backend container filesystem read-only
 - [ ] Verify the read-only MCP server
@@ -407,6 +430,9 @@ GlassRail/
 
 | Document | Purpose |
 |---|---|
+| [`docs/architecture.md`](./docs/architecture.md) | System parts, decision flow, graph model, roles, API and design choices |
+| [`docs/demo-script.md`](./docs/demo-script.md) | The two-minute demo, step by step |
+| [`docs/submission-checklist.md`](./docs/submission-checklist.md) | Hackathon rules and what to check before submitting |
 | [`graph/README.md`](./graph/README.md) | Graph data dictionary |
 | [`docs/planted-cases.md`](./docs/planted-cases.md) | The ten planted cases and the demo payment ids |
 | [`docs/test-report.md`](./docs/test-report.md) | Test results and measured times from `make report` |
@@ -486,6 +512,20 @@ GlassRail/
 
 </tr>
 </table>
+
+---
+
+## Tools and AI Use
+
+**Relate capabilities used:** embedded Relate ([`relate-db`](https://relatedb.ai/), one `.rl` file), Cypher queries with parameters, a variable-length three-hop path walk, unique constraints, hash-chained Decision and AuditEvent nodes, and a read-only MCP server plan (unverified, not in the demo).
+
+**Third-party tools:** FastAPI, Python, React, TypeScript, Vite, MUI, Cytoscape, react-router, nginx, Docker Compose, bcrypt, PayPal Sandbox (sandbox only, no real money). All are used under their own licenses.
+
+**AI tools:** built with help from Claude (Anthropic) for coding, tests and documentation. We reviewed and tested the code and are responsible for it. The product itself uses no LLM: reasons are fixed templates, so judges need no API keys.
+
+**Data:** all people, companies, watchlist entries, bank messages and ledger entries are synthetic.
+
+**Hackathon:** this repository is public and tagged with the GitHub topics `relate` and `relate-neo4j-hackathon`.
 
 ---
 
