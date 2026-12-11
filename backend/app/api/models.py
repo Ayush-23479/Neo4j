@@ -17,9 +17,14 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class RegisterIn(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
 class LoginOut(BaseModel):
     token: str
-    role: Literal["analyst", "admin"]
+    role: Literal["analyst", "admin", "viewer"]
     expiresIn: int  # noqa: N815
 
 
@@ -98,6 +103,28 @@ class QueueItem(BaseModel):
     currency: str | None = None
     createdAt: str | None = None  # noqa: N815
     explanation: str | None = None
+
+
+class PaymentListItem(BaseModel):
+    uetr: str
+    amount: str | None = None
+    currency: str | None = None
+    status: str | None = None
+    createdAt: str | None = None  # noqa: N815
+
+
+class PaymentList(BaseModel):
+    items: list[PaymentListItem]
+    nextOffset: int | None = None  # noqa: N815  None means the last page
+
+
+class StatsOut(BaseModel):
+    held: int
+    autoCleared: int  # noqa: N815
+    released: int
+    rejected: int
+    pending: int
+    total: int
 
 
 class ReviewIn(BaseModel):

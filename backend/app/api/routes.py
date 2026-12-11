@@ -1,13 +1,10 @@
-"""Task 15: the routes the screen uses. Every route needs a login; only analysts review."""
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 
-from app import auth
 from app.api.explain import explain, path_view
 from app.api.models import (
     ChainOut,
@@ -18,12 +15,17 @@ from app.api.models import (
     LoginOut,
     LookupOut,
     PartyView,
+    PaymentList,
+    PaymentListItem,
     PaymentSummary,
     QueueItem,
+    RegisterIn,
     ReviewIn,
     ReviewOut,
+    StatsOut,
     TimelineEvent,
 )
+from app.audit.chain import record_review
 from app.auth import User, require_roles
 from app.decision.chain import Decision, get_decision, verify_chain
 from app.decision.decide import screen_payment
@@ -34,13 +36,14 @@ from app.errors import ApiError
 from app.graph.client import GraphClient
 from app.screening.profile import get_profile
 from app.security import limiter, login_limit, screen_limit
+from app.users import login_any, register_user
 
 logger = logging.getLogger("app.api")
 
 router = APIRouter(tags=["api"])
 
 Graph = Annotated[GraphClient, Depends(get_graph)]
-AnyRole = Annotated[User, Depends(require_roles("analyst", "admin"))]
+AnyRole = Annotated[User, Depends(require_roles("analyst", "admin", "viewer"))]
 Analyst = Annotated[User, Depends(require_roles("analyst"))]
 Uetr = Annotated[str, Path(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._:-]+$")]
 
@@ -71,9 +74,67 @@ async def _payment_or_404(graph: GraphClient, uetr: str) -> dict:
 
 @router.post("/auth/login", response_model=LoginOut)
 @limiter.limit(login_limit)
-async def login(request: Request, body: LoginIn) -> LoginOut:
-    token, role, ttl = auth.login(body.username, body.password)
+async def login(request: Request, body: LoginIn, graph: Graph) -> LoginOut:
+    token, role, ttl = await login_any(graph, body.username, body.password)
     return LoginOut(token=token, role=role, expiresIn=ttl)
+
+
+@router.post("/auth/register", response_model=LoginOut, status_code=201)
+@limiter.limit(login_limit)
+async def register(request: Request, body: RegisterIn, graph: Graph) -> LoginOut:
+    """Create a read-only viewer account and sign it in. Viewers cannot release or reject."""
+    token, role, ttl = await register_user(graph, body.username, body.password)
+    return LoginOut(token=token, role=role, expiresIn=ttl)
+
+
+_STATUSES = ("HELD", "AUTO_CLEARED", "RELEASED", "REJECTED", "PENDING")
+
+
+@router.get("/stats", response_model=StatsOut)
+async def stats(_: AnyRole, graph: Graph) -> StatsOut:
+    """Payment counts per status, for the dashboard."""
+    rows = await graph.run_named("count_payments_by_status", {})
+    counts = {row["status"]: int(row["n"]) for row in rows}
+    return StatsOut(
+        held=counts.get("HELD", 0),
+        autoCleared=counts.get("AUTO_CLEARED", 0),
+        released=counts.get("RELEASED", 0),
+        rejected=counts.get("REJECTED", 0),
+        pending=counts.get("PENDING", 0),
+        total=sum(counts.values()),
+    )
+
+
+@router.get("/payments", response_model=PaymentList)
+async def list_payments(
+    _: AnyRole,
+    graph: Graph,
+    status: Annotated[str | None, Query(pattern=r"^[A-Z_]{1,16}$")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+) -> PaymentList:
+    """Newest payments first. Ask for one more row than `limit` to know if there is a next page."""
+    if status is not None and status not in _STATUSES:
+        raise ApiError(422, "invalid_status", "Unknown status.")
+    params = {"limit": limit + 1, "offset": offset}
+    if status:
+        rows = await graph.run_named("list_payments_by_status", {**params, "status": status})
+    else:
+        rows = await graph.run_named("list_payments", params)
+    page = rows[:limit]
+    return PaymentList(
+        items=[
+            PaymentListItem(
+                uetr=r["uetr"],
+                amount=None if r["amount"] is None else str(r["amount"]),
+                currency=r["currency"],
+                status=r["status"],
+                createdAt=r["createdAt"],
+            )
+            for r in page
+        ],
+        nextOffset=offset + limit if len(rows) > limit else None,
+    )
 
 
 @router.get("/payments/lookup", response_model=LookupOut)
@@ -99,6 +160,19 @@ async def screen(request: Request, uetr: Uetr, _: AnyRole, graph: Graph) -> Deci
     decision = await screen_payment(graph, uetr)
     await run_detectors(graph, uetr)
     return decision_view(decision)
+
+
+@router.post("/payments/{uetr}/detect", response_model=list[FindingView])
+@limiter.limit(screen_limit)
+async def detect(request: Request, uetr: Uetr, _: Analyst, graph: Graph) -> list[FindingView]:
+    """Run the lineage detectors again (analysts only). Findings are saved once per kind."""
+    await _payment_or_404(graph, uetr)
+    await run_detectors(graph, uetr)
+    rows = await graph.run_named("list_findings", {"uetr": uetr})
+    return [
+        FindingView(id=f["id"], kind=f["kind"], detail=f["detail"], createdAt=f["createdAt"])
+        for f in rows
+    ]
 
 
 @router.get("/payments/{uetr}/lineage", response_model=LineageOut)
@@ -166,18 +240,7 @@ async def review(uetr: Uetr, body: ReviewIn, user: Analyst, graph: Graph) -> Rev
     if fields["status"] != "HELD":
         raise ApiError(409, "not_held", "Only a HELD payment can be released or rejected.")
     new_status = "RELEASED" if body.action == "release" else "REJECTED"
-    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    async with graph.write_lock:
-        await graph.run_write(
-            "update_payment_status",
-            {
-                "uetr": uetr,
-                "status": new_status,
-                "auditId": f"AUD-{uetr}-{new_status}",
-                "actor": user.username,
-                "now": now,
-            },
-        )
+    await record_review(graph, uetr, new_status, user.username)
     logger.info("payment_reviewed uetr=%s status=%s", uetr, new_status)
     return ReviewOut(uetr=uetr, status=new_status)  # type: ignore[arg-type]
 

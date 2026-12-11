@@ -24,7 +24,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000002</MsgId><CreDtTm>2026-11-01T17:46:29Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0001</OrgnlEndToEndId><OrgnlUETR>ecb4678c-1612-4aa6-be96-39ba0ed2ec9d</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">3655.19</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3655.19,
+    "amount": 3582.09,
     "arrivalSeq": 3,
     "currency": "USD",
     "endToEndId": "E2E-BG-0001",
@@ -276,7 +276,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000023</MsgId><CreDtTm>2026-10-31T20:40:02Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0011</OrgnlEndToEndId><OrgnlUETR>51e744e4-b864-4a08-aa75-752d6a8fcacb</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">1138.09</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1138.09,
+    "amount": 1115.33,
     "arrivalSeq": 24,
     "currency": "USD",
     "endToEndId": "E2E-BG-0011",
@@ -528,7 +528,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000044</MsgId><CreDtTm>2026-11-02T18:12:32Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0021</OrgnlEndToEndId><OrgnlUETR>222df6a4-8163-46ce-9877-bc0694ad6252</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">4873.28</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4873.28,
+    "amount": 4775.81,
     "arrivalSeq": 45,
     "currency": "USD",
     "endToEndId": "E2E-BG-0021",
@@ -780,7 +780,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000065</MsgId><CreDtTm>2026-10-18T06:56:14Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0031</OrgnlEndToEndId><OrgnlUETR>38e7e019-fb89-46c8-87ec-fe71d49347fc</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">624.84</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 624.84,
+    "amount": 612.34,
     "arrivalSeq": 66,
     "currency": "USD",
     "endToEndId": "E2E-BG-0031",
@@ -1032,7 +1032,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000086</MsgId><CreDtTm>2026-10-24T15:08:49Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0041</OrgnlEndToEndId><OrgnlUETR>e550d736-0780-4e71-b811-b51998dc9e0b</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">915.48</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 915.48,
+    "amount": 897.17,
     "arrivalSeq": 87,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0041",
@@ -1284,7 +1284,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000107</MsgId><CreDtTm>2026-10-29T05:11:38Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0051</OrgnlEndToEndId><OrgnlUETR>6545c030-a981-4a54-b121-e129b45c9a54</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">4803.58</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4803.58,
+    "amount": 4707.51,
     "arrivalSeq": 108,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0051",
@@ -1536,7 +1536,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000128</MsgId><CreDtTm>2026-10-30T05:42:57Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0061</OrgnlEndToEndId><OrgnlUETR>69fd28e6-e271-4ff9-aa95-27f6f8170ebf</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">2202.34</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2202.34,
+    "amount": 2158.29,
     "arrivalSeq": 129,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0061",
@@ -1788,7 +1788,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000149</MsgId><CreDtTm>2026-10-16T05:03:52Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0071</OrgnlEndToEndId><OrgnlUETR>14f9c394-fa20-4403-8ab4-27e3a3607681</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">148.16</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 148.16,
+    "amount": 145.2,
     "arrivalSeq": 150,
     "currency": "USD",
     "endToEndId": "E2E-BG-0071",
@@ -2040,7 +2040,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000170</MsgId><CreDtTm>2026-11-01T01:20:03Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0081</OrgnlEndToEndId><OrgnlUETR>d2938e6e-ff4d-4930-b3b0-fb536f75ee8a</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">410.28</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 410.28,
+    "amount": 402.07,
     "arrivalSeq": 171,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0081",
@@ -2292,7 +2292,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000191</MsgId><CreDtTm>2026-10-18T00:38:13Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0091</OrgnlEndToEndId><OrgnlUETR>52246d05-d369-4867-8626-e38f716fb276</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1516.39</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1516.39,
+    "amount": 1486.06,
     "arrivalSeq": 192,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0091",
@@ -2544,7 +2544,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000212</MsgId><CreDtTm>2026-10-24T13:34:18Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0101</OrgnlEndToEndId><OrgnlUETR>f796611f-c7c1-4b1b-9d58-631b052226b9</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">3264.90</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3264.9,
+    "amount": 3199.6,
     "arrivalSeq": 213,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0101",
@@ -2796,7 +2796,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000233</MsgId><CreDtTm>2026-10-13T05:12:58Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0111</OrgnlEndToEndId><OrgnlUETR>b9ff2c29-57d9-4bb0-b09e-47bad0e656e5</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">2923.46</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2923.46,
+    "amount": 2864.99,
     "arrivalSeq": 234,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0111",
@@ -3048,7 +3048,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000254</MsgId><CreDtTm>2026-11-11T07:18:41Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0121</OrgnlEndToEndId><OrgnlUETR>c606ddc4-c2dd-401d-b59a-15334605ec0e</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">308.91</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 308.91,
+    "amount": 302.73,
     "arrivalSeq": 255,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0121",
@@ -3300,7 +3300,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000275</MsgId><CreDtTm>2026-11-17T22:38:15Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0131</OrgnlEndToEndId><OrgnlUETR>a976dc4d-0c47-4187-bea3-5d37980b6853</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">2682.97</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2682.97,
+    "amount": 2629.31,
     "arrivalSeq": 276,
     "currency": "USD",
     "endToEndId": "E2E-BG-0131",
@@ -3552,7 +3552,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000296</MsgId><CreDtTm>2026-10-16T08:21:08Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0141</OrgnlEndToEndId><OrgnlUETR>cd3566ef-5c37-4739-8a62-9c5eda2cf852</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">4069.63</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4069.63,
+    "amount": 3988.24,
     "arrivalSeq": 297,
     "currency": "USD",
     "endToEndId": "E2E-BG-0141",
@@ -3804,7 +3804,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000317</MsgId><CreDtTm>2026-11-08T11:54:41Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0151</OrgnlEndToEndId><OrgnlUETR>df865633-ab7a-4b66-b4ac-c7e2fa575cea</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">3624.39</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3624.39,
+    "amount": 3551.9,
     "arrivalSeq": 318,
     "currency": "USD",
     "endToEndId": "E2E-BG-0151",
@@ -4056,7 +4056,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000338</MsgId><CreDtTm>2026-10-22T07:47:06Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0161</OrgnlEndToEndId><OrgnlUETR>99966612-9ea8-4552-8475-66bf8f660bbd</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">4224.70</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4224.7,
+    "amount": 4140.21,
     "arrivalSeq": 339,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0161",
@@ -4308,7 +4308,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000359</MsgId><CreDtTm>2026-10-27T03:02:30Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0171</OrgnlEndToEndId><OrgnlUETR>ea7917e1-9be7-42ab-bac0-8fc46b2d9ccc</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">2530.47</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2530.47,
+    "amount": 2479.86,
     "arrivalSeq": 360,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0171",
@@ -4560,7 +4560,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000380</MsgId><CreDtTm>2026-10-13T01:42:22Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0181</OrgnlEndToEndId><OrgnlUETR>acef45c4-de37-40fb-9db9-4eee1a3c2131</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">1806.24</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1806.24,
+    "amount": 1770.12,
     "arrivalSeq": 381,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0181",
@@ -4812,7 +4812,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000401</MsgId><CreDtTm>2026-11-12T15:13:28Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0191</OrgnlEndToEndId><OrgnlUETR>c8b648e0-12a8-40c5-9bab-7f4a8cd74c27</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1519.75</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1519.75,
+    "amount": 1489.36,
     "arrivalSeq": 402,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0191",
@@ -5064,7 +5064,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000422</MsgId><CreDtTm>2026-11-01T02:18:23Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0201</OrgnlEndToEndId><OrgnlUETR>e0ee5e8a-b3e6-44c6-9428-df6c89aa4293</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">4181.61</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4181.61,
+    "amount": 4097.98,
     "arrivalSeq": 423,
     "currency": "USD",
     "endToEndId": "E2E-BG-0201",
@@ -5316,7 +5316,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000443</MsgId><CreDtTm>2026-10-11T17:55:36Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0211</OrgnlEndToEndId><OrgnlUETR>15cadfaf-f26d-4dd3-8c2a-a0b18982cbf8</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">2872.14</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2872.14,
+    "amount": 2814.7,
     "arrivalSeq": 444,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0211",
@@ -5568,7 +5568,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000464</MsgId><CreDtTm>2026-11-02T02:56:46Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0221</OrgnlEndToEndId><OrgnlUETR>2cff45f8-1bdc-44a9-8d3a-5d767caa281b</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">1806.53</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1806.53,
+    "amount": 1770.4,
     "arrivalSeq": 465,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0221",
@@ -5820,7 +5820,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000485</MsgId><CreDtTm>2026-10-29T00:57:18Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0231</OrgnlEndToEndId><OrgnlUETR>fb07ee93-0a37-41ab-8be3-534ae1ad640c</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">1952.70</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1952.7,
+    "amount": 1913.65,
     "arrivalSeq": 486,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0231",
@@ -6072,7 +6072,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000506</MsgId><CreDtTm>2026-10-20T05:49:32Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0241</OrgnlEndToEndId><OrgnlUETR>a33b3dfd-9048-45c6-b820-5aa7996f7e88</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">2592.87</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2592.87,
+    "amount": 2541.01,
     "arrivalSeq": 507,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0241",
@@ -6324,7 +6324,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000527</MsgId><CreDtTm>2026-10-30T00:14:21Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0251</OrgnlEndToEndId><OrgnlUETR>b25b6de7-d652-4e08-82f4-3c10e869707c</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1765.58</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1765.58,
+    "amount": 1730.27,
     "arrivalSeq": 528,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0251",
@@ -6576,7 +6576,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000548</MsgId><CreDtTm>2026-10-14T00:42:45Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0261</OrgnlEndToEndId><OrgnlUETR>d2c0dec2-1751-44d7-8deb-2696015aba1d</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">820.48</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 820.48,
+    "amount": 804.07,
     "arrivalSeq": 549,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0261",
@@ -6828,7 +6828,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000569</MsgId><CreDtTm>2026-10-19T23:59:49Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0271</OrgnlEndToEndId><OrgnlUETR>4b541670-80cf-41db-9287-e3138f026c2c</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">2047.53</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2047.53,
+    "amount": 2006.58,
     "arrivalSeq": 570,
     "currency": "USD",
     "endToEndId": "E2E-BG-0271",
@@ -7080,7 +7080,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000590</MsgId><CreDtTm>2026-11-10T07:13:36Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0281</OrgnlEndToEndId><OrgnlUETR>7b777e71-d917-48f8-8ad1-c18cf53f091e</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">52.99</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 52.99,
+    "amount": 51.93,
     "arrivalSeq": 591,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0281",
@@ -7332,7 +7332,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000611</MsgId><CreDtTm>2026-11-16T08:31:49Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0291</OrgnlEndToEndId><OrgnlUETR>226cbc6a-7fe5-44b6-abe8-c7562d36226c</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">764.75</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 764.75,
+    "amount": 749.46,
     "arrivalSeq": 612,
     "currency": "USD",
     "endToEndId": "E2E-BG-0291",
@@ -7584,7 +7584,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000632</MsgId><CreDtTm>2026-10-24T11:41:40Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0301</OrgnlEndToEndId><OrgnlUETR>c7edea02-71e4-4c42-a33f-c52c457083e4</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">3034.82</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3034.82,
+    "amount": 2974.12,
     "arrivalSeq": 633,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0301",
@@ -7836,7 +7836,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000653</MsgId><CreDtTm>2026-10-28T08:32:49Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0311</OrgnlEndToEndId><OrgnlUETR>4ed0730d-711d-41dd-96ed-0330ce015413</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">2418.63</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2418.63,
+    "amount": 2370.26,
     "arrivalSeq": 654,
     "currency": "USD",
     "endToEndId": "E2E-BG-0311",
@@ -8088,7 +8088,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000674</MsgId><CreDtTm>2026-10-25T04:45:14Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0321</OrgnlEndToEndId><OrgnlUETR>3b997815-0219-49c7-ba23-b07a703c1286</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1360.59</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1360.59,
+    "amount": 1333.38,
     "arrivalSeq": 675,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0321",
@@ -8340,7 +8340,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000695</MsgId><CreDtTm>2026-10-30T17:13:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0331</OrgnlEndToEndId><OrgnlUETR>c891d55d-94c1-46b9-8ac0-13d5f80590f0</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">3949.94</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3949.94,
+    "amount": 3870.94,
     "arrivalSeq": 696,
     "currency": "USD",
     "endToEndId": "E2E-BG-0331",
@@ -8592,7 +8592,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000716</MsgId><CreDtTm>2026-11-10T14:38:56Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0341</OrgnlEndToEndId><OrgnlUETR>89f90de9-f798-4131-a885-a7b410372a5c</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1209.16</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1209.16,
+    "amount": 1184.98,
     "arrivalSeq": 717,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0341",
@@ -8844,7 +8844,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000737</MsgId><CreDtTm>2026-11-12T09:22:59Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0351</OrgnlEndToEndId><OrgnlUETR>bfcb3388-8ef4-474b-adcc-4095f28f9444</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">1258.84</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1258.84,
+    "amount": 1233.66,
     "arrivalSeq": 738,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0351",
@@ -9096,7 +9096,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000758</MsgId><CreDtTm>2026-10-28T18:26:08Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0361</OrgnlEndToEndId><OrgnlUETR>3ff69f41-9508-4801-a3be-7ca05df924fb</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">797.41</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 797.41,
+    "amount": 781.46,
     "arrivalSeq": 759,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0361",
@@ -9348,7 +9348,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000779</MsgId><CreDtTm>2026-10-30T21:09:29Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0371</OrgnlEndToEndId><OrgnlUETR>b2a7a475-c619-4773-af3a-cf3380777ac5</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">1327.54</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 1327.54,
+    "amount": 1300.99,
     "arrivalSeq": 780,
     "currency": "EUR",
     "endToEndId": "E2E-BG-0371",
@@ -9600,7 +9600,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000800</MsgId><CreDtTm>2026-11-10T17:57:47Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0381</OrgnlEndToEndId><OrgnlUETR>04b51c12-ab13-4032-b2e1-9f66b1f02ea8</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"USD\">3655.02</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3655.02,
+    "amount": 3581.92,
     "arrivalSeq": 801,
     "currency": "USD",
     "endToEndId": "E2E-BG-0381",
@@ -9852,7 +9852,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000821</MsgId><CreDtTm>2026-10-30T01:22:12Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-BG-0391</OrgnlEndToEndId><OrgnlUETR>afbffde4-a022-4155-9f69-5d179cc96aed</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">2613.17</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 2613.17,
+    "amount": 2560.91,
     "arrivalSeq": 822,
     "currency": "GBP",
     "endToEndId": "E2E-BG-0391",
@@ -10320,7 +10320,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000860</MsgId><CreDtTm>2026-11-19T12:04:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-FA</OrgnlEndToEndId><OrgnlUETR>4a8abb17-309a-483a-8c9e-a060f66c7331</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">900.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 900.0,
+    "amount": 882.0,
     "arrivalSeq": 861,
     "currency": "GBP",
     "endToEndId": "E2E-FA",
@@ -10356,7 +10356,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000863</MsgId><CreDtTm>2026-11-19T12:14:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-HA</OrgnlEndToEndId><OrgnlUETR>c60fb252-4df7-42ae-a267-e12b65e5f13f</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">4800.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 4800.0,
+    "amount": 4704.0,
     "arrivalSeq": 864,
     "currency": "EUR",
     "endToEndId": "E2E-HA",
@@ -10392,7 +10392,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000866</MsgId><CreDtTm>2026-11-19T12:24:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-HP</OrgnlEndToEndId><OrgnlUETR>4b5f174b-6c26-4b56-aa9e-dda7761ad914</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">3100.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 3100.0,
+    "amount": 3038.0,
     "arrivalSeq": 867,
     "currency": "EUR",
     "endToEndId": "E2E-HP",
@@ -10680,7 +10680,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000890</MsgId><CreDtTm>2026-11-20T01:04:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-CLEAN-1</OrgnlEndToEndId><OrgnlUETR>82fc9294-f9a6-4522-8a83-5709ba146757</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">250.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 250.0,
+    "amount": 245.0,
     "arrivalSeq": 891,
     "currency": "EUR",
     "endToEndId": "E2E-CLEAN-1",
@@ -10716,7 +10716,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000893</MsgId><CreDtTm>2026-11-20T00:04:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-CLEAN-2</OrgnlEndToEndId><OrgnlUETR>8ce377d7-60f1-4528-a8ef-2f46f323123e</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"GBP\">500.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 500.0,
+    "amount": 490.0,
     "arrivalSeq": 894,
     "currency": "GBP",
     "endToEndId": "E2E-CLEAN-2",
@@ -10752,7 +10752,7 @@
     "xml": "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt><GrpHdr><MsgId>M-000896</MsgId><CreDtTm>2026-11-19T23:04:00Z</CreDtTm></GrpHdr><TxInfAndSts><OrgnlEndToEndId>E2E-CLEAN-3</OrgnlEndToEndId><OrgnlUETR>e98965f2-2bbf-4e35-84ac-b57d0b3d6dc9</OrgnlUETR><TxSts>ACSC</TxSts><OrgnlTxRef><IntrBkSttlmAmt Ccy=\"EUR\">750.00</IntrBkSttlmAmt></OrgnlTxRef></TxInfAndSts></FIToFIPmtStsRpt></Document>"
   },
   {
-    "amount": 750.0,
+    "amount": 735.0,
     "arrivalSeq": 897,
     "currency": "EUR",
     "endToEndId": "E2E-CLEAN-3",

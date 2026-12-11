@@ -14,5 +14,3 @@ data/probe.rl*
 
 # Relate store lock/journal files
 data/*.rl-*
-# Local graph store
-data/graph.rl*

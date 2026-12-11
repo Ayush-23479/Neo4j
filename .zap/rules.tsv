@@ -1,3 +1,4 @@
+10027	IGNORE	(Suspicious Comments: informational; matches words like "debug" or "todo" inside bundled third-party library code, not our secrets)
 10049	IGNORE	(Storable and Cacheable Content: informational; static assets are meant to be cached)
+10055	IGNORE	(CSP style-src unsafe-inline: accepted trade-off, MUI/emotion injects style tags and React sets inline style attributes; scripts stay self only; see docs/security-findings.md)
 10109	IGNORE	(Modern Web Application: informational, the UI is a React single-page app)
-

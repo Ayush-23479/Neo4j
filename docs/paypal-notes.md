@@ -1,4 +1,4 @@
-# PayPal notes (Task 8)
+# PayPal notes 
 
 What was checked in PayPal's own documentation, and what the code does with it.
 Everything below was read from the pages in the "Sources" section at the bottom.
