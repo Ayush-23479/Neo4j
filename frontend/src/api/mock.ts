@@ -1,5 +1,7 @@
 import type { Api } from "./client";
-import type { DecisionView, FindingView, LineageOut, PaymentListItem, QueueItem, Role } from "../types";
+import type {
+  DecisionView, FindingView, LineageOut, NeighborEdge, NeighborhoodOut, NeighborNode, PaymentListItem, QueueItem, Role,
+} from "../types";
 import { SCENARIOS } from "../lib/scenarios";
 
 // Synthetic data only. Same shapes as the backend (backend/app/api/models.py).
@@ -211,6 +213,10 @@ export const mockApi: Api = {
     await delay();
     return { id, name: "Synthetic party", kind: "Person", dobYear: 1980, country: "PT", city: "Lisbon", trustScore: 420, phones: ["***42"] };
   },
+  async neighborhood(id, hops, side = "payer") {
+    await delay();
+    return mockNeighborhood(id, hops, side);
+  },
   async verify() {
     await delay();
     return { ok: true, checked: Object.keys(state).length, brokenAtId: null };
@@ -244,3 +250,54 @@ export const mockApi: Api = {
     return { id: key, created: true, duplicate: false };
   },
 };
+
+
+// A small synthetic neighbourhood for the graph explorer. Same shape as GET /graph/neighborhood.
+function mockNeighborhood(id: string, hops: number, side: "payer" | "payee"): NeighborhoodOut {
+  const n = (nid: string, label: string, kind: string, h: number, partyId: string | null = null): NeighborNode =>
+    ({ id: nid, label, kind, partyId, hops: h });
+  const e = (source: string, target: string, type: string, red = false): NeighborEdge =>
+    ({ source, target, type, onSanctionedPath: red });
+  let nodes: NeighborNode[];
+  let edges: NeighborEdge[];
+  let root: string;
+  if (side === "payee") {
+    root = "P-MULE";
+    nodes = [n("P-MULE", "Receiver Corp", "Company", 0, "P-MULE")];
+    edges = [];
+    for (let i = 1; i <= 6; i++) {
+      nodes.push(n(`P-S${i}`, `Sender ${i}`, "Person", 1, `P-S${i}`));
+      edges.push(e(`P-S${i}`, "P-MULE", "SENT_FUNDS_TO"));
+    }
+    nodes.push(n("A-M", "Address", "Address", 1));
+    edges.push(e("P-MULE", "A-M", "REGISTERED_AT"));
+  } else if (id === MOCK_CLEAR || id.startsWith("P-FA")) {
+    root = "P-FA-001";
+    nodes = [
+      n("P-FA-001", "Jo Marsh", "Person", 0, "P-FA-001"), n("A-1", "Address", "Address", 1),
+      n("PH-1", "Phone", "Phone", 1), n("BA-1", "BA-P-FA-001", "BankAccount", 1),
+      n("P-2", "Lena Park", "Person", 2, "P-2"),
+    ];
+    edges = [e("P-FA-001", "A-1", "REGISTERED_AT"), e("P-FA-001", "PH-1", "SHARES_PHONE"), e("P-FA-001", "P-2", "SENT_FUNDS_TO")];
+  } else {
+    root = "P-HA-001";
+    nodes = [
+      n("P-HA-001", "Mira Dovan", "Person", 0, "P-HA-001"), n("C-1", "Orchid Trading", "Company", 1, "C-1"),
+      n("A-0", "Address", "Address", 1), n("PH-1", "Phone", "Phone", 1), n("P-9", "Ravi Anand", "Person", 1, "P-9"),
+      n("A-1", "Address", "Address", 2), n("S-1", "Northwind Export", "SanctionedEntity", 3),
+      n("C-2", "Harbor Freight", "Company", 2, "C-2"),
+    ];
+    edges = [
+      e("P-HA-001", "C-1", "OWNS", true), e("C-1", "A-1", "REGISTERED_AT", true), e("S-1", "A-1", "REGISTERED_AT", true),
+      e("P-HA-001", "A-0", "REGISTERED_AT"), e("P-HA-001", "PH-1", "SHARES_PHONE"), e("P-HA-001", "P-9", "SENT_FUNDS_TO"),
+      e("P-9", "C-2", "DIRECTOR_OF"),
+    ];
+  }
+  const keep = new Set(nodes.filter((x) => x.hops <= hops).map((x) => x.id));
+  return {
+    rootId: root, hops,
+    nodes: nodes.filter((x) => keep.has(x.id)),
+    edges: edges.filter((x) => keep.has(x.source) && keep.has(x.target)),
+    truncated: false,
+  };
+}

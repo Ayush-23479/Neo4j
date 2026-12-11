@@ -16,7 +16,9 @@ import ReviewActions from "../components/ReviewActions";
 import ScoreBreakdown from "../components/ScoreBreakdown";
 import StatusBadge from "../components/StatusBadge";
 import Timeline from "../components/Timeline";
+import MuleRingGraph from "../graph/MuleRingGraph";
 import PathGraph from "../graph/PathGraph";
+import TrailGraph from "../graph/TrailGraph";
 import { DETECTORS } from "../lib/scenarios";
 import { POINTS } from "../lib/scoring";
 import { formatTime, money } from "../lib/format";
@@ -155,15 +157,24 @@ export default function PaymentPage() {
             </section>
             <ScoreBreakdown codes={decision.reasonCodes} score={decision.score} />
             <PathGraph path={decision.paths[0] ?? null} />
+            {decision.reasonCodes.includes("MULE_RING") && <MuleRingGraph uetr={payment.uetr} />}
+            <p>
+              <Button component={RouterLink} to={`/app/graph?id=${encodeURIComponent(payment.uetr)}&hops=3`} variant="outlined" color="inherit">
+                Explore all connections
+              </Button>
+            </p>
           </div>
         ) : <p className="muted">This payment has not been screened yet. Use "Screen this payment" above.</p>
       )}
 
       {tab === 2 && (
+        <div>
+        <TrailGraph timeline={timeline} findings={findings} />
         <section className="card" aria-labelledby="tl-title">
           <h3 id="tl-title">Timeline</h3>
           <Timeline events={timeline} />
         </section>
+        </div>
       )}
 
       {tab === 3 && (

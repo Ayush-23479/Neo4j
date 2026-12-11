@@ -39,3 +39,7 @@ export interface HealthOut { status: string; graph: string }
 export interface ChainOut { ok: boolean; checked: number; brokenAtId: string | null }
 export interface IngestResult { id: string; created: boolean; duplicate: boolean }
 export type IngestKind = "payment" | "ledger-entry" | "paypal-event" | "bank-message" | "bank-message-xml";
+
+export interface NeighborNode { id: string; label: string; kind: string; partyId: string | null; hops: number }
+export interface NeighborEdge { source: string; target: string; type: string; onSanctionedPath: boolean }
+export interface NeighborhoodOut { rootId: string; hops: number; nodes: NeighborNode[]; edges: NeighborEdge[]; truncated: boolean }

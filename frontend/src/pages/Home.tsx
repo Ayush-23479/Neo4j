@@ -47,6 +47,7 @@ export default function Home() {
           <QuickTile label="Review queue" to="/app/queue" icon={<Icon name="queue" size={24} />} />
           <QuickTile label="Activity" to="/app/activity" icon={<Icon name="activity" size={24} />} />
           <QuickTile label="Verify logs" to="/app/integrity" icon={<Icon name="shield" size={24} />} />
+          <QuickTile label="Graph" to="/app/graph" icon={<Icon name="graph" size={24} />} />
           <QuickTile label="Parties" to="/app/parties" icon={<Icon name="users" size={24} />} />
           <QuickTile label="Demo scenarios" to="/app/scenarios" icon={<Icon name="flask" size={24} />} />
           {role !== "viewer" && <QuickTile label="Sandbox ingest" to="/app/ingest" icon={<Icon name="upload" size={24} />} />}

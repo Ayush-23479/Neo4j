@@ -14,6 +14,7 @@ from app.api.models import (
     LoginIn,
     LoginOut,
     LookupOut,
+    NeighborhoodOut,
     PartyView,
     PaymentList,
     PaymentListItem,
@@ -25,6 +26,7 @@ from app.api.models import (
     StatsOut,
     TimelineEvent,
 )
+from app.api.neighborhood import neighborhood as build_neighborhood
 from app.audit.chain import record_review
 from app.auth import User, require_roles
 from app.decision.chain import Decision, get_decision, verify_chain
@@ -269,3 +271,15 @@ async def party(
         trustScore=profile.trustScore,
         phones=profile.phones,
     )
+
+
+@router.get("/graph/neighborhood", response_model=NeighborhoodOut)
+async def graph_neighborhood(
+    _: AnyRole,
+    graph: Graph,
+    id: Annotated[str, Query(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")],
+    hops: Annotated[int, Query(ge=1, le=3)] = 2,
+    side: Annotated[str, Query(pattern=r"^(payer|payee)$")] = "payer",
+) -> NeighborhoodOut:
+    """Masked links around one party, or the payer or payee of a payment. 1 to 3 hops, 60 nodes."""
+    return await build_neighborhood(graph, id, hops, side)

@@ -151,3 +151,27 @@ class PartyView(BaseModel):
     city: str | None = None
     trustScore: int | None = None  # noqa: N815
     phones: list[str] = []
+
+
+
+class NeighborNode(BaseModel):
+    id: str
+    label: str
+    kind: str
+    partyId: str | None = None  # noqa: N815
+    hops: int = 0
+
+
+class NeighborEdge(BaseModel):
+    source: str
+    target: str
+    type: str
+    onSanctionedPath: bool = False  # noqa: N815
+
+
+class NeighborhoodOut(BaseModel):
+    rootId: str  # noqa: N815
+    hops: int
+    nodes: list[NeighborNode]
+    edges: list[NeighborEdge]
+    truncated: bool = False

@@ -285,6 +285,7 @@ Interactive docs are served at `/docs`. Log in with `POST /auth/login`, or creat
 |---|---|
 | `POST /auth/login`, `POST /auth/register` | Sign in. Sign up as a viewer (rate limited, capped, passwords stored with bcrypt) |
 | `GET /stats` | Counts of payments by status for the home page |
+| `GET /graph/neighborhood?id=&hops=&side=` | Masked links around a party or a payment (1 to 3 hops, 60 nodes) for the Graph explorer |
 | `GET /payments?status=&limit=&offset=` | Paged list of payments, newest first |
 | `POST /payments/{uetr}/detect` | Re-run the four detectors for one payment (analyst only) |
 | `GET /parties/{id}` | Masked party profile |
