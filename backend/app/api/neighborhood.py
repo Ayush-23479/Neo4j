@@ -10,6 +10,8 @@ from app.graph.client import GraphClient
 
 MAX_NODES = 60
 MAX_HOPS = 3
+# Fixed query names, one per depth. The name never comes from the request.
+_QUERIES = {1: "neighborhood_1", 2: "neighborhood_2", 3: "neighborhood_3"}
 _HIDDEN = ("Address", "Phone")  # never show the street address or the phone number
 
 
@@ -96,7 +98,8 @@ async def neighborhood(
     graph: GraphClient, ident: str, hops: int, side: str = "payer"
 ) -> NeighborhoodOut:
     """Find the party (a party id, or the payer or payee of a payment id) and its neighbourhood."""
-    if hops < 1 or hops > MAX_HOPS:
+    query = _QUERIES.get(hops)
+    if query is None:
         raise ApiError(422, "bad_hops", "hops must be 1, 2 or 3.")
     party_id = ident
     pay = await graph.run_named("get_payment_fields", {"uetr": ident})
@@ -106,7 +109,7 @@ async def neighborhood(
     known = await graph.run_named("get_party_profile", {"partyId": party_id})
     if not known:
         raise ApiError(404, "party_not_found", "No such party or payment.")
-    rows = await graph.run_named(f"neighborhood_{hops}", {"partyId": party_id}, limit=400)
+    rows = await graph.run_named(query, {"partyId": party_id}, limit=400)
     name = known[0].get("name")
     kind = "Company" if "company" in str(known[0].get("kind") or "").lower() else "Person"
     return build_neighborhood(party_id, hops, rows, name, kind)
