@@ -25,7 +25,10 @@ public HTTPS address, because free web services can't receive private-network tr
 6. Open the `glassrail` service and click its URL (for example `https://glassrail.onrender.com`).
    Sign in as `analyst` with the password from step 4.
 
-The frontend finds the backend through `BACKEND_HOST`, set in `render.yaml` to`nglassrail-api.onrender.com`. Render can't chain a reference to another service's hostname, so`nthe value is fixed. If Render gives the backend a different URL because the name is taken,`nchange `BACKEND_HOST` on the `glassrail` service to that hostname and redeploy.
+The frontend finds the backend through `BACKEND_HOST`, set in `render.yaml` to
+`glassrail-api.onrender.com`. Render can't chain a reference to another service's hostname, so
+the value is fixed. If Render gives the backend a different URL because the name is taken,
+change `BACKEND_HOST` on the `glassrail` service to that hostname and redeploy.
 
 ## If something fails
 
