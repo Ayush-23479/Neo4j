@@ -1,0 +1,17 @@
+# Used only when the build context is the repo root (Render backend, see render.yaml).
+.git
+.github
+.env
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+frontend
+legacy
+docs
+tests
+generator
+data/seed
+data/*.bak
+data/graph.rl.*

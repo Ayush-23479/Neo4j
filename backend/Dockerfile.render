@@ -1,0 +1,22 @@
+# Backend image for Render. Build context is the REPO ROOT (see render.yaml), because Render has
+# no volume mounts: the graph schema, the named queries and the committed store are copied in.
+# docker-compose and CI keep using backend/Dockerfile.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 10001 appuser
+WORKDIR /app
+COPY backend/pyproject.toml ./
+COPY backend/app ./app
+COPY graph ./graph
+# The committed Relate store. It is copied to RELATE_PATH on start if no store is there yet.
+COPY data/graph.rl ./seed/graph.rl
+RUN mkdir -p /app/data && chown appuser /app/data
+RUN pip install --no-cache-dir . && pip uninstall -y pip
+USER appuser
+ENV RELATE_PATH=/app/data/graph.rl PORT=10000
+EXPOSE 10000
+# Render routes traffic to $PORT. One worker: Relate locks its store file.
+CMD ["sh", "-c", "[ -f \"$RELATE_PATH\" ] || cp /app/seed/graph.rl \"$RELATE_PATH\"; exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\""]

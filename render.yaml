@@ -1,0 +1,64 @@
+# Render Blueprint for GlassRail: two Docker web services on the Free plan.
+#
+#   glassrail      the React app behind nginx (the URL you open)
+#   glassrail-api  the FastAPI backend with Relate embedded (single file)
+#
+# Free web services have no persistent disk, so the graph starts again from the committed
+# data/graph.rl on every deploy, restart and spin-down (after 15 idle minutes). For a graph that
+# keeps its decisions, use a paid plan and add a disk mounted at /app/data (see docs/deploy-render.md).
+services:
+  - type: web
+    name: glassrail-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # Not "local": a public deploy must not use the demo passwords or the open ingest API.
+      - key: DEMO_MODE
+        value: render
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_TTL_MINUTES
+        value: "15"
+      # Asked for when you create the Blueprint. At least 10 characters each.
+      - key: ANALYST_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PAYPAL_BASE_URL
+        value: https://api-m.sandbox.paypal.com
+      - key: RISK_THRESHOLD
+        value: "50"
+      - key: MULE_MIN_SENDERS
+        value: "5"
+      - key: MULE_WINDOW_HOURS
+        value: "24"
+      - key: LOGIN_RATE_LIMIT
+        value: 5/minute
+      - key: SCREEN_RATE_LIMIT
+        value: 30/minute
+      # Exposes this service's public hostname so the frontend can reference it.
+      - key: PUBLIC_HOST
+        fromService:
+          name: glassrail-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  - type: web
+    name: glassrail
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile.render
+    dockerContext: ./frontend
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8080"
+      # e.g. glassrail-api.onrender.com (no https://, no slash)
+      - key: BACKEND_HOST
+        fromService:
+          name: glassrail-api
+          type: web
+          envVarKey: PUBLIC_HOST
