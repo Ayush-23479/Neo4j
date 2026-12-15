@@ -62,7 +62,7 @@ mismatched.
 | Resource | Link |
 |---|---|
 | Source code | [github.com/alwaysalearner1234/corridorguardai](https://github.com/alwaysalearner1234/corridorguardai) |
-| Video walkthrough | _Add the published demo video URL_ |
+| Video walkthrough | https://youtu.be/aiIlv7iD8Q4 |
 | Hackathon | [Relate by Neo4j](https://neo4j.com/labs/genai-ecosystem/relate/) |
 | Relate (the database) | [relatedb.ai](https://relatedb.ai/) |
 | Architecture | [`docs/architecture.md`](./docs/architecture.md) |
